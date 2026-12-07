@@ -115,7 +115,8 @@ async function nacti() {
     if (!j.ok) throw new Error(j.chyba || j.message || j.error || ('neočekávaná odpověď: ' + JSON.stringify(j).slice(0, 200)));
     data = j;
     vykresli();
-    document.getElementById('stav').textContent =
+    if (j.poznamka) document.getElementById('stav').innerHTML = `<span style="color:var(--gold);">${esc(j.poznamka)}</span>`;
+    if (!j.poznamka) document.getElementById('stav').textContent =
       'Aktualizováno ' + new Date(j.aktualizace).toLocaleTimeString('cs-CZ', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
     const dalsi = (j.zive && j.zive.length) ? 30000 : OBNOVA_MS;
     setTimeout(nacti, dalsi);
