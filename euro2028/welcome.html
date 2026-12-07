@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EURO 2028 · Info · Naděje</title>
+<link rel="icon" href="../logo-nadeje.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --fial:#2e6bff; --gold:#d4af37; --text:#eef2ff; --muted:rgba(238,242,255,.65); --line:rgba(255,255,255,.12); }
+* { box-sizing:border-box; }
+body { margin:0; font-family:'Inter',system-ui,sans-serif; color:var(--text); min-height:100vh;
+  background: radial-gradient(900px 500px at 50% -10%, #1a2f78 0%, transparent 60%), linear-gradient(180deg,#0a1240,#05081c 70%); }
+.wrap { max-width:720px; margin:0 auto; padding:24px 16px 40px; }
+.zpet { color:var(--muted); text-decoration:none; font-size:.9em; }
+.hero { text-align:center; margin:18px 0 22px; }
+.hero .rok { color:var(--gold); font-weight:900; letter-spacing:3px; font-size:.9em; }
+.hero h1 { margin:6px 0 8px; font-size:2.2em; font-weight:900; letter-spacing:.5px; }
+.hero p { color:var(--muted); margin:0; font-style:italic; }
+.karta { background:rgba(46,107,255,.07); border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin-bottom:14px; }
+.karta h2 { margin:0 0 8px; font-size:1.05em; }
+.karta p, .karta li { line-height:1.55; font-size:.95em; }
+.karta ul { margin:0; padding-left:18px; }
+.stitek { display:inline-block; font-size:.78em; font-weight:700; border:1px solid var(--line); border-radius:999px; padding:4px 10px; margin:3px 4px 3px 0; color:var(--muted); }
+.cta { display:block; text-align:center; margin:22px 0 10px; padding:14px; border-radius:14px; background:linear-gradient(135deg,#2e6bff,#1b4fd6); color:#fff; font-weight:900; text-decoration:none; letter-spacing:.5px; box-shadow:0 8px 24px rgba(46,107,255,.35); }
+.poznamka { text-align:center; color:var(--muted); font-size:.82em; margin-top:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="zpet" href="../hub.html">← Zpět na výběr turnajů</a>
+
+  <div class="hero">
+    <div class="rok">2028</div>
+    <h1>EURO 2028</h1>
+    <p>„Kvalifikace začne příští rok. Až vyrazí, sleduj tabulky, zápasy a postupující živě.“</p>
+  </div>
+
+  <div class="karta">
+    <h2>Co tu najdeš</h2>
+    <ul>
+      <li>Tabulky skupin kvalifikace, aktualizované z oficiálních dat.</li>
+      <li>Rozpis zápasů: nadcházející i odehrané.</li>
+      <li>Živé zápasy s průběžným skóre.</li>
+      <li>Přehled postupujících týmů.</li>
+    </ul>
+  </div>
+
+  <div class="karta">
+    <h2>Jak to funguje</h2>
+    <p>Data se stahují z veřejného datového zdroje a obnovují se automaticky. Když hraje zápas, stránka se obnovuje častěji. Tipovačka zatím není, přidáme ji později.</p>
+    <div style="margin-top:8px;">
+      <span class="stitek">📊 Tabulky</span><span class="stitek">📅 Rozpis</span><span class="stitek">🔴 Live</span><span class="stitek">✅ Postup</span>
+    </div>
+  </div>
+
+  <div class="karta">
+    <h2>Proč sledovat</h2>
+    <p>Kvalifikace rozhoduje, které týmy pojedou na turnaj. Každý zápas může změnit pořadí ve skupině, takže se vyplatí sledovat průběh od začátku.</p>
+  </div>
+
+  <a class="cta" href="index.html">Otevřít přehled kvalifikace ⚽</a>
+
+  <div class="poznamka">Informační stránka. Tipování ani body zatím neobsahuje.</div>
+</div>
+</body>
+</html>
