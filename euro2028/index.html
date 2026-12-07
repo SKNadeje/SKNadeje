@@ -112,7 +112,7 @@ async function nacti() {
   try {
     const r = await fetch(EURO_URL);
     const j = await r.json();
-    if (!j.ok) throw new Error(j.chyba || 'chyba API');
+    if (!j.ok) throw new Error(j.chyba || j.message || j.error || ('neočekávaná odpověď: ' + JSON.stringify(j).slice(0, 200)));
     data = j;
     vykresli();
     document.getElementById('stav').textContent =
