@@ -74,7 +74,7 @@ tr.postup td { color:var(--ok); }
   <section class="blok">
     <h2>📊 Tabulky skupin</h2>
     <div class="grid grid-3" id="tabulky"><div class="prazdno">Načítám…</div></div>
-    <div class="legenda">Zeleně: postupová pozice (podle nastavení níže).</div>
+    <div class="legenda">Zeleně: postupuje (1. místo nebo nejlepší 2. místo).</div>
   </section>
 
   <!-- ROZPIS -->
@@ -97,7 +97,8 @@ tr.postup td { color:var(--ok); }
 <script>
 /* ===== NASTAVENÍ ===== */
 const EURO_URL = 'https://vlabocwezmpwnxrwxihs.supabase.co/functions/v1/euro-data';
-const POSTUP_Z_SKUPINY = 2;   // kolik týmů z každé skupiny postupuje – ověř podle pravidel UEFA pro EURO 2028
+const POSTUP_VITEZOVE = 1;        // první tým z každé skupiny postupuje
+const POSTUP_NEJLEPSI_DRUZI = 8;  // plus 8 nejlepších týmů na druhém místě (srovnání napříč skupinami)
 const OBNOVA_MS = 60000;      // obnova každou minutu (při živém zápase každých 30 s)
 
 /* ===== POMOCNÉ ===== */
@@ -145,49 +146,68 @@ function vykresliZive() {
     </div>`).join('') + '</div>';
 }
 
-/* ===== TABULKY ===== */
+/* ===== TABULKY A POSTUP ===== */
 function skupinaJmeno(klic) { return klic.replace('GROUP_', 'Skupina '); }
-function dokonceneSkupiny() {
-  // skupina je dokončená, když v ní nejsou žádné nehrané ani živé zápasy
+function gdZ(r) { const [a, b] = String(r.skore).split(':').map(Number); return (a || 0) - (b || 0); }
+function gfZ(r) { return Number(String(r.skore).split(':')[0]) || 0; }
+function skupinyUzavrene() {
+  // skupina je uzavřená, když v ní nejsou žádné nehrané ani živé zápasy
   const otevrene = new Set([...data.nadchazejici, ...data.zive].map(z => z.skupina));
   return k => !otevrene.has(k);
+}
+// druzí z jednotlivých skupin seřazení napříč skupinami: body, rozdíl skóre, vstřelené góly
+function druziSerazeni() {
+  return Object.keys(data.skupiny).map(k => {
+    const r = data.skupiny[k].find(x => x.pozice === 2);
+    return r ? { ...r, skupina: k } : null;
+  }).filter(Boolean).sort((x, y) =>
+    y.body - x.body || gdZ(y) - gdZ(x) || gfZ(y) - gfZ(x) || String(x.tym).localeCompare(String(y.tym), 'cs'));
+}
+// klíč „skupina|tým" nejlepších druhých
+function nejlepsiDruzi() {
+  return new Set(druziSerazeni().slice(0, POSTUP_NEJLEPSI_DRUZI).map(r => r.skupina + '|' + r.tym));
 }
 function vykresliTabulky() {
   const klice = Object.keys(data.skupiny).sort();
   const box = document.getElementById('tabulky');
   if (!klice.length) { box.innerHTML = '<div class="prazdno">Tabulky zatím nejsou k dispozici.</div>'; return; }
+  const druzi = nejlepsiDruzi();
   box.innerHTML = klice.map(k => `
     <div style="background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:12px; padding:10px;">
       <div style="font-weight:900; margin-bottom:6px;">${esc(skupinaJmeno(k))}</div>
       <table>
         <thead><tr><th class="t">Tým</th><th>Z</th><th>V</th><th>R</th><th>P</th><th>Skóre</th><th>B</th></tr></thead>
-        <tbody>${data.skupiny[k].map(r => `
-          <tr class="${r.pozice <= POSTUP_Z_SKUPINY ? 'postup' : ''}">
+        <tbody>${data.skupiny[k].map(r => {
+          const postupuje = r.pozice <= POSTUP_VITEZOVE || (r.pozice === 2 && druzi.has(k + '|' + r.tym));
+          return `<tr class="${postupuje ? 'postup' : ''}">
             <td class="t">${znak(r.znak)}<span>${esc(r.tym)}</span></td>
             <td>${r.zapasy}</td><td>${r.vyhry}</td><td>${r.remizy}</td><td>${r.prohry}</td>
-            <td>${esc(r.skore)}</td><td><b>${r.body}</b></td></tr>`).join('')}
+            <td>${esc(r.skore)}</td><td><b>${r.body}</b></td></tr>`;
+        }).join('')}
         </tbody>
       </table>
     </div>`).join('');
 }
-
-/* ===== POSTUPUJÍCÍ ===== */
 function vykresliPostup() {
   const box = document.getElementById('postup');
-  const uzavrene = dokonceneSkupiny();
+  const uzavrene = skupinyUzavrene();
   const klice = Object.keys(data.skupiny).sort();
   if (!klice.length) { box.innerHTML = '<div class="prazdno">Zatím nikdo nepostupuje.</div>'; return; }
-  let html = '';
-  klice.forEach(k => {
-    const top = data.skupiny[k].filter(r => r.pozice <= POSTUP_Z_SKUPINY);
-    const hotovo = uzavrene(k);
-    top.forEach(r => {
-      html += `<span class="postup-chip">${znak(r.znak)} ${esc(r.tym)} <small>${esc(skupinaJmeno(k))} · ${r.pozice}. místo${hotovo ? ' ✔' : ' (zatím)'}</small></span>`;
-    });
-  });
-  box.innerHTML = html || '<div class="prazdno">Zatím žádný tým.</div>';
+  const vitezove = klice.map(k => {
+    const r = data.skupiny[k].find(x => x.pozice <= POSTUP_VITEZOVE);
+    return r ? { ...r, skupina: k, duvod: '1. místo' } : null;
+  }).filter(Boolean);
+  const druzi = druziSerazeni().slice(0, POSTUP_NEJLEPSI_DRUZI).map(r => ({ ...r, duvod: 'nejlepší 2. místo' }));
+  const vsichni = [...vitezove, ...druzi];
+  const vsechnyUzavrene = klice.every(k => uzavrene(k));
+  box.innerHTML = vsichni.length ? vsichni.map(r => `
+    <span class="postup-chip">${znak(r.znak)} ${esc(r.tym)}
+      <small>${esc(skupinaJmeno(r.skupina))} · ${esc(r.duvod)}${vsechnyUzavrene ? '' : ' (zatím)'}</small></span>`).join('')
+    : '<div class="prazdno">Zatím žádný tým.</div>';
   document.getElementById('postupPoznamka').textContent =
-    `Zobrazeno ${POSTUP_Z_SKUPINY} nejlepší z každé skupiny. "(zatím)" = skupina ještě hraje. Počet postupujících ověř podle pravidel.`;
+    `Postupuje první tým z každé skupiny a navíc ${POSTUP_NEJLEPSI_DRUZI} nejlepších druhých (body, rozdíl skóre, vstřelené góly). ` +
+    (vsechnyUzavrene ? '' : 'Skupiny ještě hrají, výběr druhých je předběžný.') +
+    ' Pravidla ověř podle oficiálního formátu EURO 2028.';
 }
 
 /* ===== ROZPIS ===== */
