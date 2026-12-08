@@ -39,6 +39,25 @@ body{min-height:100vh;color:var(--text);font-family:'Inter',system-ui,sans-serif
 .nav a{color:var(--text);text-decoration:none;border:1px solid rgba(212,175,55,.15);padding:7px 14px;border-radius:30px;font-size:.78rem;font-weight:700;letter-spacing:.5px}
 .nav a:hover{border-color:var(--accent);color:var(--accent)}
 
+/* velké vlajky pořadatelů v hero panelu (jako u MS) */
+.hosti{display:flex;justify-content:center;gap:16px;align-items:flex-end;margin:6px 0 4px}
+.hosti img{height:62px;width:auto;border-radius:6px;border:1px solid rgba(212,175,55,.3);box-shadow:0 6px 16px rgba(0,0,0,.5),0 0 10px rgba(212,175,55,.1);animation:mavat 3.5s ease-in-out infinite;transform-origin:left center}
+.hosti img:nth-child(2){animation-delay:.7s}
+@keyframes mavat{0%{transform:skewX(0) scaleX(1)}15%{transform:skewX(-2.5deg) scaleX(.97)}35%{transform:skewX(2deg) scaleX(1.02)}55%{transform:skewX(-1.5deg) scaleX(.98)}75%{transform:skewX(1.5deg) scaleX(1.01)}100%{transform:skewX(0) scaleX(1)}}
+@media (min-width:1000px){ .hosti img{height:110px} }
+.hero{background:rgba(212,175,55,.03)}
+.hero h1{font-size:4.2rem;letter-spacing:6px}
+
+/* postranní trofeje (jako u MS) */
+.side-trofej{position:fixed;top:50%;transform:translateY(-50%);height:min(78vh,720px);width:auto;pointer-events:none;opacity:.85;z-index:0;filter:drop-shadow(0 0 30px rgba(212,175,55,.25))}
+.side-trofej.l{left:2%}
+.side-trofej.r{right:2%}
+@media (max-width:999px){ .side-trofej{display:none} }
+
+/* zelené tlačítka jako ve WC, aktivní zlatě */
+.prepinac button{background:linear-gradient(135deg,#1f9d55,#15803d);color:#fff;border:1px solid rgba(255,255,255,.12);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.prepinac button.on{background:linear-gradient(135deg,#d4af37,#b8901e);color:#0a0d1a;border-color:var(--accent)}
+
 /* SEKCE – styl section-box z WC */
 .blok{background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:18px;overflow:hidden;
   box-shadow:0 8px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(212,175,55,.06)}
@@ -111,7 +130,8 @@ tr.postup td:first-child{box-shadow:inset 3px 0 0 var(--winner)}
 /* TURNAJ */
 #blokTurnaj{display:none;order:6;text-align:center}
 #blokTurnaj .obsah{padding:40px 22px}
-#blokTurnaj .trofej{font-size:4rem;margin-bottom:8px;filter:drop-shadow(0 8px 20px rgba(212,175,55,.35))}
+#blokTurnaj .trofej{display:block;margin:0 auto 10px;height:150px;width:auto;max-width:80%;object-fit:contain;filter:drop-shadow(0 10px 26px rgba(212,175,55,.35))}
+.trofej-zalozni{display:none;font-size:4rem;margin-bottom:8px}
 #blokTurnaj .prazdno{padding:8px 0 0;font-size:.95rem;line-height:1.6;max-width:46ch;margin:0 auto}
 body.turnaj section.blok:not(#blokTurnaj){display:none}
 body.turnaj #blokTurnaj{display:block}
@@ -137,14 +157,17 @@ body.turnaj #blokTurnaj{display:block}
 </style>
 </head>
 <body>
+<img class="side-trofej l" src="euro_trophy.png" alt="" onerror="this.remove()">
+<img class="side-trofej r" src="euro_trophy.png" alt="" onerror="this.remove()">
 <div class="wrap">
 
   <header class="hero">
     <div class="mini-bar">
       <img class="logo" src="../logo-nadeje.png" alt="">
       <div class="kicker">SK Naděje · Kvalifikace 2027</div>
+      <div class="hosti"><img src="https://flagcdn.com/w320/gb.png" alt="Velká Británie"><img src="https://flagcdn.com/w320/ie.png" alt="Irsko"></div>
       <h1>EURO 2028</h1>
-      <div class="sub">Evropské mistrovství · Německo</div>
+      <div class="sub">Evropské mistrovství · Velká Británie a Irsko</div>
       <div class="prepinac">
         <button id="btnKval" class="on" onclick="nastavRezim('kvalifikace')">Kvalifikace</button>
         <button id="btnTurnaj" onclick="nastavRezim('turnaj')">Finálový turnaj</button>
@@ -182,7 +205,7 @@ body.turnaj #blokTurnaj{display:block}
     <section class="blok" id="blokTurnaj">
       <h2>🏆 Finálový turnaj EURO 2028</h2>
       <div class="obsah">
-        <div class="trofej">🏆</div>
+        <img class="trofej" src="euro_trophy.png" alt="Pohár pro vítěze EURO" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><div class="trofej-zalozni">🏆</div>
         <div class="prazdno">Finálový turnaj se hraje až v roce 2028. Zatím tu nejsou žádná data, skupiny ani zápasy. Jakmile se losování uskuteční a data přibudou, objeví se tady.</div>
       </div>
     </section>
