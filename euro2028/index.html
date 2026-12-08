@@ -55,7 +55,8 @@ body{min-height:100vh;color:var(--text);font-family:'Inter',system-ui,sans-serif
 .tym{display:flex;align-items:center;gap:9px;font-weight:700;font-size:.9rem;min-width:0}
 .tym.p{justify-content:flex-end;text-align:right}
 .tym span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tym img,.znak{width:24px;height:24px;object-fit:contain;flex-shrink:0}
+.tym img,.znak,.flag{width:24px;height:16px;object-fit:cover;border-radius:2px;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.12)}
+.flag{display:inline-block;vertical-align:middle;margin-right:8px}
 .skore{font-weight:900;font-size:1.25rem;letter-spacing:1px;background:rgba(5,8,20,.7);border:1px solid rgba(212,175,55,.2);padding:4px 12px;border-radius:10px;min-width:72px;text-align:center;color:var(--text)}
 .meta{grid-column:1/-1;font-size:.7rem;color:var(--muted);text-align:center;letter-spacing:.3px}
 .zapas.zivy{background:linear-gradient(90deg,rgba(255,59,92,.12),rgba(255,59,92,.02));border:1px solid rgba(255,59,92,.4);border-radius:12px;margin-bottom:8px}
@@ -71,6 +72,7 @@ body{min-height:100vh;color:var(--text);font-family:'Inter',system-ui,sans-serif
 .skupina li{padding:6px 2px;border-top:1px solid rgba(212,175,55,.08);font-weight:600}
 .skupina li:first-child{border-top:none}
 .skupina li.playoff{color:var(--muted);font-style:italic;font-weight:500}
+.skupina li .flag{margin-right:8px}
 .skupina li.playoff::before{content:"⚑ ";color:var(--accent);opacity:.7}
 
 /* TABULKY */
@@ -82,7 +84,7 @@ th,td{padding:7px 4px;text-align:right;border-top:1px solid rgba(212,175,55,.08)
 th{color:var(--muted);font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;border-top:none}
 td.t,th.t{text-align:left}
 td.t{display:flex;align-items:center;gap:8px}
-td.t img{width:20px;height:20px;object-fit:contain}
+td.t img{width:22px;height:15px;object-fit:cover;border-radius:2px;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 tr.postup td{color:var(--winner)}
 tr.postup td:first-child{box-shadow:inset 3px 0 0 var(--winner)}
 .tabulky .skupina h3{margin-bottom:10px}
@@ -94,6 +96,7 @@ tr.postup td:first-child{box-shadow:inset 3px 0 0 var(--winner)}
 .postup-chip::after{content:"✓";margin-left:auto;color:var(--winner);font-weight:900}
 .postup-chip small{display:block;color:var(--muted);font-weight:600;font-size:.78rem;margin-top:1px}
 .postup-chip .info{min-width:0}
+.postup-chip img{width:24px;height:16px;object-fit:cover;border-radius:2px;flex-shrink:0}
 
 /* ROZPIS */
 #blokRozpis{order:5}
@@ -215,6 +218,26 @@ const KVALIFIKACE_OD = '2027-01-01'; // zápasy před tímto datem (staré EURO)
 const OBNOVA_MS = 60000;          // obnova každou minutu (při živém zápase každých 30 s)
 
 /* ===== POMOCNÉ ===== */
+const VLAJKY = {
+  'Česko':'cz','Czech Republic':'cz','Polsko':'pl','Poland':'pl','Faerské ostrovy':'fo','Faroe Islands':'fo',
+  'Irsko':'ie','Ireland':'ie','Severní Makedonie':'mk','North Macedonia':'mk','Arménie':'am','Armenia':'am',
+  'Slovinsko':'si','Slovenia':'si','Island':'is','Iceland':'is','Bulharsko':'bg','Bulgaria':'bg',
+  'Izrael':'il','Israel':'il','Estonsko':'ee','Estonia':'ee','Švédsko':'se','Sweden':'se',
+  'Rumunsko':'ro','Romania':'ro','Bělorusko':'by','Belarus':'by','Wales':'gb-wls','Gruzie':'ge','Georgia':'ge',
+  'Kypr':'cy','Cyprus':'cy','Sev. Irsko':'gb-nir','Severní Irsko':'gb-nir','Northern Ireland':'gb-nir',
+  'Černá Hora':'me','Montenegro':'me','Lucembursko':'lu','Luxembourg':'lu','Litva':'lt','Lithuania':'lt',
+  'Řecko':'gr','Greece':'gr','Maďarsko':'hu','Hungary':'hu','Ukrajina':'ua','Ukraine':'ua',
+  'Kazachstán':'kz','Kazakhstan':'kz','Lichtenštejnsko':'li','Liechtenstein':'li','Slovensko':'sk','Slovakia':'sk',
+  'San Marino':'sm','Ázerbájdžán':'az','Azerbaijan':'az','Dánsko':'dk','Denmark':'dk','Švýcarsko':'ch','Switzerland':'ch',
+  'Skotsko':'gb-sct','Scotland':'gb-sct','Lotyšsko':'lv','Latvia':'lv','Malta':'mt','Itálie':'it','Italy':'it',
+  'Bosna a Hercegovina':'ba','Bosnia and Herzegovina':'ba','Albánie':'al','Albania':'al','Finsko':'fi','Finland':'fi',
+  'Andorra':'ad','Chorvatsko':'hr','Croatia':'hr','Rakousko':'at','Austria':'at','Kosovo':'xk','Moldavsko':'md','Moldova':'md',
+  'Gibraltar':'gi','Německo':'de','Germany':'de','Francie':'fr','France':'fr','Španělsko':'es','Spain':'es',
+  'Anglie':'gb-eng','England':'gb-eng','Norsko':'no','Norway':'no','Nizozemsko':'nl','Netherlands':'nl',
+  'Portugalsko':'pt','Portugal':'pt','Belgie':'be','Belgium':'be','Turecko':'tr','Turkey':'tr','Srbsko':'rs','Serbia':'rs',
+};
+const vlajka = nazev => { const c = VLAJKY[String(nazev ?? '').trim()]; return c ? `<img class="flag" src="https://flagcdn.com/w40/${c}.png" alt="" loading="lazy" onerror="this.remove()">` : ''; };
+const znakT = (url, nazev) => url ? `<img src="${esc(url)}" alt="" loading="lazy">` : vlajka(nazev);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const datum = iso => iso ? new Date(iso).toLocaleString('cs-CZ', { day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
 const znak = url => url ? `<img src="${esc(url)}" alt="" loading="lazy">` : '';
@@ -263,7 +286,7 @@ const VYLOSOVANE = {
 function renderLosovani() {
   document.getElementById('losovani').innerHTML = Object.keys(VYLOSOVANE).map(k => `
     <div class="skupina"><h3>Skupina ${k}</h3><ul>${VYLOSOVANE[k].map(t =>
-      `<li class="${/^(Vítěz|Poražený)/.test(t) ? 'playoff' : ''}">${esc(t)}</li>`).join('')}</ul></div>`).join('');
+      `<li class="${/^(Vítěz|Poražený)/.test(t) ? 'playoff' : ''}">${/^(Vítěz|Poražený)/.test(t) ? '' : vlajka(t)}${esc(t)}</li>`).join('')}</ul></div>`).join('');
 }
 
 let rezim = 'kvalifikace';
@@ -288,9 +311,9 @@ function vykresliZive() {
   if (!data.zive.length) { box.innerHTML = '<div class="prazdno">Právě nehraje žádný zápas.</div>'; return; }
   box.innerHTML = '<div class="zive-grid">' + data.zive.map(z => `
     <div class="zapas zivy">
-      <div class="tym p"><span>${esc(z.domaci)}</span>${znak(z.znakDomaci)}</div>
+      <div class="tym p"><span>${esc(z.domaci)}</span>${znakT(z.znakDomaci, z.domaci)}</div>
       <div class="skore"><span class="live-tag">LIVE</span>${z.skoreDomaci ?? 0}:${z.skoreHoste ?? 0}</div>
-      <div class="tym"><span>${esc(z.hoste)}</span>${znak(z.znakHoste)}</div>
+      <div class="tym"><span>${esc(z.hoste)}</span>${znakT(z.znakHoste, z.hoste)}</div>
       <div class="meta">${z.skupina ? esc(skupinaJmeno(z.skupina)) : ''}</div>
     </div>`).join('') + '</div>';
 }
@@ -329,7 +352,7 @@ function vykresliTabulky() {
         <tbody>${data.skupiny[k].map(r => {
           const postupuje = r.pozice <= POSTUP_VITEZOVE || (r.pozice === 2 && druzi.has(k + '|' + r.tym));
           return `<tr class="${postupuje ? 'postup' : ''}">
-            <td class="t">${znak(r.znak)}<span>${esc(r.tym)}</span></td>
+            <td class="t">${znakT(r.znak, r.tym)}<span>${esc(r.tym)}</span></td>
             <td>${r.zapasy}</td><td>${r.vyhry}</td><td>${r.remizy}</td><td>${r.prohry}</td>
             <td>${esc(r.skore)}</td><td><b>${r.body}</b></td></tr>`;
         }).join('')}
@@ -350,7 +373,7 @@ function vykresliPostup() {
   const vsichni = [...vitezove, ...druzi];
   const vsechnyUzavrene = klice.every(k => uzavrene(k));
   box.innerHTML = vsichni.length ? vsichni.map(r => `
-    <div class="postup-chip">${znak(r.znak)}
+    <div class="postup-chip">${znakT(r.znak, r.tym)}
       <div class="info">${esc(r.tym)}
         <small>${esc(skupinaJmeno(r.skupina))} · ${esc(r.duvod)}${vsechnyUzavrene ? '' : ' (zatím)'}</small>
       </div></div>`).join('')
@@ -375,9 +398,9 @@ function vyfiltruj(seznam) {
 function radekZapasu(z) {
   const vysl = (z.skoreDomaci != null && z.skoreHoste != null) ? `${z.skoreDomaci}:${z.skoreHoste}` : 'vs';
   return `<div class="zapas">
-    <div class="tym p"><span>${esc(z.domaci)}</span>${znak(z.znakDomaci)}</div>
+    <div class="tym p"><span>${esc(z.domaci)}</span>${znakT(z.znakDomaci, z.domaci)}</div>
     <div class="skore">${vysl}</div>
-    <div class="tym"><span>${esc(z.hoste)}</span>${znak(z.znakHoste)}</div>
+    <div class="tym"><span>${esc(z.hoste)}</span>${znakT(z.znakHoste, z.hoste)}</div>
     <div class="meta">${esc(datum(z.datum))}${z.skupina ? ' · ' + esc(skupinaJmeno(z.skupina)) : ''}</div>
   </div>`;
 }
