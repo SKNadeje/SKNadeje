@@ -7,91 +7,161 @@
 <link rel="icon" href="../logo-nadeje.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root { --fial:#2e6bff; --gold:#d4af37; --text:#eef2ff; --muted:rgba(238,242,255,.6);
-  --card:rgba(46,107,255,.07); --line:rgba(255,255,255,.1); --live:#ff3b5c; --ok:#3ddc97; }
-* { box-sizing:border-box; }
-body { margin:0; font-family:'Inter',system-ui,sans-serif; color:var(--text); background:
-  radial-gradient(900px 500px at 50% -10%, #1a2f78 0%, transparent 60%), linear-gradient(180deg,#0a1240,#05081c 70%); min-height:100vh; }
-.wrap { max-width:1100px; margin:0 auto; padding:16px; }
-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
-h1 { margin:0; font-size:1.5em; font-weight:900; letter-spacing:.5px; }
-.nav a { color:var(--text); text-decoration:none; border:1px solid var(--line); padding:7px 12px; border-radius:10px; font-size:.85em; margin-left:6px; }
-.nav a:hover { border-color:var(--fial); }
-.stav { font-size:.8em; color:var(--muted); margin-bottom:14px; }
-.blok { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:16px; }
-.blok h2 { margin:0 0 10px; font-size:1.05em; letter-spacing:.5px; }
-.grid { display:grid; grid-template-columns:1fr; gap:12px; }
-@media (min-width:760px) { .grid-2 { grid-template-columns:1fr 1fr; } .grid-3 { grid-template-columns:repeat(3,1fr); } }
-.zapas { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; padding:10px; border-bottom:1px solid var(--line); }
-.zapas:last-child { border-bottom:none; }
-.tym { display:flex; align-items:center; gap:8px; font-weight:700; font-size:.92em; min-width:0; }
-.tym.p { justify-content:flex-end; text-align:right; }
-.tym span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.tym img { width:22px; height:22px; object-fit:contain; flex-shrink:0; }
-.skore { font-weight:900; font-size:1.05em; background:rgba(255,255,255,.07); padding:4px 10px; border-radius:8px; min-width:62px; text-align:center; }
-.meta { grid-column:1/-1; font-size:.7em; color:var(--muted); }
-.live-tag { display:inline-block; background:var(--live); color:#fff; font-size:.7em; font-weight:900; padding:2px 8px; border-radius:6px; margin-right:6px; animation:blik 1.2s infinite; }
-@keyframes blik { 50% { opacity:.35; } }
-table { width:100%; border-collapse:collapse; font-size:.84em; }
-th, td { padding:6px 4px; text-align:right; border-top:1px solid var(--line); }
-th { color:var(--muted); font-weight:600; border-top:none; }
-td.t, th.t { text-align:left; }
-td.t { display:flex; align-items:center; gap:6px; }
-td.t img { width:18px; height:18px; object-fit:contain; }
-tr.postup td { color:var(--ok); }
-.legenda { font-size:.75em; color:var(--muted); margin-top:8px; }
-.filtr { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
-.filtr button { background:transparent; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:5px 10px; cursor:pointer; font-family:inherit; font-size:.8em; }
-.filtr button.on { border-color:var(--gold); color:var(--gold); }
-.prazdno { color:var(--muted); text-align:center; padding:14px; font-size:.9em; }
-.chyba { color:#ff8a80; text-align:center; padding:12px; }
-.postup-chip { display:inline-flex; align-items:center; gap:6px; background:rgba(61,220,151,.1); border:1px solid rgba(61,220,151,.35); border-radius:10px; padding:6px 10px; margin:4px; font-size:.85em; font-weight:700; }
-.postup-chip small { color:var(--muted); font-weight:600; }
+:root {
+  --fial: #2e6bff; --fial-rgb: 46,107,255;
+  --gold: #d4af37; --gold-rgb: 212,175,55;
+  --text: #eef2ff; --muted: rgba(238,242,255,.62);
+  --card: rgba(46,107,255,.06); --line: rgba(255,255,255,.1);
+  --live: #ff3b5c; --ok: #3ddc97;
+}
+html[data-theme="svetly"] {
+  --fial: #0077b6; --fial-rgb: 0,119,182; --gold: #c8901a; --gold-rgb: 200,144,26;
+  --text: #12212f; --muted: rgba(18,33,47,.65); --card: rgba(0,55,95,.06); --line: rgba(0,0,0,.12);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text);
+  font-family: 'Inter', system-ui, sans-serif;
+  background: radial-gradient(1200px 600px at 50% -10%, #1a2f78 0%, transparent 60%), linear-gradient(180deg, #0a1240, #05081c 70%);
+}
+html[data-theme="svetly"] body { background: linear-gradient(180deg, #e9eef5, #d4dde8); }
+
+/* ===== ZÁKLAD (mobil) ===== */
+.wrap { display: flex; flex-direction: column; gap: 16px; padding: 16px; max-width: 100%; }
+.levy, .stred, .pravy { display: contents; }
+.blok { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.blok h2 { margin: 0 0 12px; font-size: 1.05em; letter-spacing: .4px; }
+.hlava { order: 1; text-align: center; }
+.hlava .logo { width: 96px; height: auto; display: block; margin: 0 auto 6px; }
+.hlava h1 { margin: 0; font-size: 1.5em; font-weight: 900; letter-spacing: .4px; }
+.nav { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
+.nav a { color: var(--text); text-decoration: none; border: 1px solid var(--line); padding: 7px 12px; border-radius: 10px; font-size: .85em; }
+.nav a:hover { border-color: var(--fial); }
+.stav { font-size: .8em; color: var(--muted); }
+#blokZive { order: 2; }
+#blokPostup { order: 3; }
+#blokTabulky { order: 4; }
+#blokRozpis { order: 5; }
+.legenda { font-size: .75em; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+
+/* zápasy */
+.zapas { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 10px 6px; border-bottom: 1px solid var(--line); }
+.zapas:last-child { border-bottom: none; }
+.tym { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .92em; min-width: 0; }
+.tym.p { justify-content: flex-end; text-align: right; }
+.tym span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tym img, .znak { width: 22px; height: 22px; object-fit: contain; flex-shrink: 0; }
+.skore { font-weight: 900; background: rgba(255,255,255,.07); padding: 4px 10px; border-radius: 8px; min-width: 62px; text-align: center; }
+.meta { grid-column: 1 / -1; font-size: .72em; color: var(--muted); }
+.live-tag { display: inline-block; background: var(--live); color: #fff; font-size: .7em; font-weight: 900; padding: 2px 8px; border-radius: 6px; margin-right: 6px; animation: blik 1.2s infinite; }
+@keyframes blik { 50% { opacity: .35; } }
+.zapas.zivy { border: 1px solid rgba(255,59,92,.45); border-radius: 12px; border-bottom: 1px solid rgba(255,59,92,.45); margin-bottom: 8px; }
+
+/* tabulky */
+.tabulky { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.skupina { background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.skupina h3 { margin: 0 0 6px; font-size: .95em; font-weight: 900; }
+table { width: 100%; border-collapse: collapse; font-size: .84em; }
+th, td { padding: 6px 4px; text-align: right; border-top: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; border-top: none; }
+td.t, th.t { text-align: left; }
+td.t { display: flex; align-items: center; gap: 6px; }
+td.t img { width: 18px; height: 18px; object-fit: contain; }
+tr.postup td { color: var(--ok); }
+
+/* postup */
+.postup-seznam { display: flex; flex-direction: column; gap: 6px; }
+.postup-chip { display: flex; align-items: center; gap: 8px; background: rgba(61,220,151,.09); border: 1px solid rgba(61,220,151,.35); border-radius: 10px; padding: 7px 10px; font-size: .88em; font-weight: 700; }
+.postup-chip small { display: block; color: var(--muted); font-weight: 600; font-size: .85em; }
+.postup-chip .info { min-width: 0; }
+
+/* rozpis */
+.filtr { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.filtr button { background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-family: inherit; font-size: .8em; }
+.filtr button.on { border-color: var(--gold); color: var(--gold); }
+.rozpis-sloupce { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.podnadpis { font-size: .85em; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+
+.prazdno { color: var(--muted); text-align: center; padding: 14px; font-size: .9em; }
+.chyba { color: #ff8a80; }
+.zive-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+
+/* ===== PC (od 1000 px): tři sloupce jako ostatní soutěže ===== */
+@media (min-width: 1000px) {
+  .wrap {
+    display: grid; grid-template-columns: 280px minmax(0, 1fr) 340px;
+    column-gap: 24px; row-gap: 0; align-items: start;
+    max-width: none; width: 100%; padding: 24px 20px 40px;
+  }
+  .levy, .stred, .pravy { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .levy, .pravy { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; scrollbar-width: none; }
+  .levy::-webkit-scrollbar, .pravy::-webkit-scrollbar { display: none; }
+  .levy { grid-column: 1; }
+  .stred { grid-column: 2; }
+  .pravy { grid-column: 3; }
+  .hlava, #blokZive, #blokPostup, #blokTabulky, #blokRozpis { order: 0; }
+  .hlava { text-align: center; }
+  .hlava .logo { width: 180px; }
+  .hlava h1 { font-size: 1.7em; }
+  .nav { flex-wrap: wrap; }
+  .tabulky { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .rozpis-sloupce { grid-template-columns: 1fr 1fr; }
+  .zive-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  #blokRozpis .filtr { margin-bottom: 14px; }
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>⚽ EURO 2028 · kvalifikace</h1>
-    <nav class="nav"><a href="welcome.html">ℹ️ Info</a><a href="../hub.html">🏠 Hub</a></nav>
-  </header>
-  <div class="stav" id="stav">Načítám data…</div>
 
-  <!-- LIVE -->
-  <section class="blok" id="blokZive">
-    <h2>🔴 Právě hraje</h2>
-    <div id="zive"><div class="prazdno">Načítám…</div></div>
-  </section>
-
-  <!-- POSTUPUJÍCÍ -->
-  <section class="blok">
-    <h2>✅ Postupující na EURO 2028</h2>
-    <div id="postup"><div class="prazdno">Načítám…</div></div>
-    <div class="legenda" id="postupPoznamka"></div>
-  </section>
-
-  <!-- TABULKY -->
-  <section class="blok">
-    <h2>📊 Tabulky skupin</h2>
-    <div class="grid grid-3" id="tabulky"><div class="prazdno">Načítám…</div></div>
-    <div class="legenda">Zeleně: postupuje (1. místo nebo nejlepší 2. místo).</div>
-  </section>
-
-  <!-- ROZPIS -->
-  <section class="blok">
-    <h2>📅 Rozpis zápasů</h2>
-    <div class="filtr" id="filtrSkupin"></div>
-    <div class="grid grid-2">
-      <div>
-        <div style="font-size:.85em; color:var(--muted); margin-bottom:6px;">Nadcházející</div>
-        <div id="nadchazejici"><div class="prazdno">Načítám…</div></div>
-      </div>
-      <div>
-        <div style="font-size:.85em; color:var(--muted); margin-bottom:6px;">Odehrané</div>
-        <div id="dokoncene"><div class="prazdno">Načítám…</div></div>
-      </div>
+  <!-- LEVÝ PANEL: hlavička -->
+  <aside class="levy">
+    <div class="hlava">
+      <img class="logo" src="../logo-nadeje.png" alt="">
+      <h1>⚽ EURO 2028</h1>
+      <div class="stav" id="stav" style="margin-top:6px;">Načítám data…</div>
+      <nav class="nav"><a href="welcome.html">ℹ️ Info</a><a href="../hub.html">🏠 Hub</a></nav>
     </div>
-  </section>
+  </aside>
+
+  <!-- STŘED: živé zápasy, tabulky, rozpis -->
+  <main class="stred">
+    <section class="blok" id="blokZive">
+      <h2>🔴 Právě hraje</h2>
+      <div id="zive"><div class="prazdno">Načítám…</div></div>
+    </section>
+
+    <section class="blok" id="blokTabulky">
+      <h2>📊 Tabulky skupin</h2>
+      <div class="tabulky" id="tabulky"><div class="prazdno">Načítám…</div></div>
+      <div class="legenda">Zeleně: postupuje (1. místo nebo jeden z nejlepších druhých).</div>
+    </section>
+
+    <section class="blok" id="blokRozpis">
+      <h2>📅 Rozpis zápasů</h2>
+      <div class="filtr" id="filtrSkupin"></div>
+      <div class="rozpis-sloupce">
+        <div>
+          <div class="podnadpis">Nadcházející</div>
+          <div id="nadchazejici"><div class="prazdno">Načítám…</div></div>
+        </div>
+        <div>
+          <div class="podnadpis">Odehrané</div>
+          <div id="dokoncene"><div class="prazdno">Načítám…</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PRAVÝ PANEL: postupující -->
+  <aside class="pravy">
+    <section class="blok" id="blokPostup">
+      <h2>✅ Postupující na EURO 2028</h2>
+      <div class="postup-seznam" id="postup"><div class="prazdno">Načítám…</div></div>
+      <div class="legenda" id="postupPoznamka"></div>
+    </section>
+  </aside>
+
 </div>
 
 <script>
@@ -99,7 +169,7 @@ tr.postup td { color:var(--ok); }
 const EURO_URL = 'https://vlabocwezmpwnxrwxihs.supabase.co/functions/v1/euro-data';
 const POSTUP_VITEZOVE = 1;        // první tým z každé skupiny postupuje
 const POSTUP_NEJLEPSI_DRUZI = 8;  // plus 8 nejlepších týmů na druhém místě (srovnání napříč skupinami)
-const OBNOVA_MS = 60000;      // obnova každou minutu (při živém zápase každých 30 s)
+const OBNOVA_MS = 60000;          // obnova každou minutu (při živém zápase každých 30 s)
 
 /* ===== POMOCNÉ ===== */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -115,11 +185,13 @@ async function nacti() {
     if (!j.ok) throw new Error(j.chyba || j.message || j.error || ('neočekávaná odpověď: ' + JSON.stringify(j).slice(0, 200)));
     data = j;
     vykresli();
-    if (j.poznamka) document.getElementById('stav').innerHTML = `<span style="color:var(--gold);">${esc(j.poznamka)}</span>`;
-    if (!j.poznamka) document.getElementById('stav').textContent =
-      'Aktualizováno ' + new Date(j.aktualizace).toLocaleTimeString('cs-CZ', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
-    const dalsi = (j.zive && j.zive.length) ? 30000 : OBNOVA_MS;
-    setTimeout(nacti, dalsi);
+    const stav = document.getElementById('stav');
+    if (j.poznamka) {
+      stav.innerHTML = `<span style="color:var(--gold);">${esc(j.poznamka)}</span>`;
+    } else {
+      stav.textContent = 'Aktualizováno ' + new Date(j.aktualizace).toLocaleTimeString('cs-CZ', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    }
+    setTimeout(nacti, (j.zive && j.zive.length) ? 30000 : OBNOVA_MS);
   } catch (e) {
     document.getElementById('stav').innerHTML = `<span class="chyba">Data se nenačetla: ${esc(e.message)}</span>`;
     setTimeout(nacti, OBNOVA_MS);
@@ -138,17 +210,17 @@ function vykresli() {
 function vykresliZive() {
   const box = document.getElementById('zive');
   if (!data.zive.length) { box.innerHTML = '<div class="prazdno">Právě nehraje žádný zápas.</div>'; return; }
-  box.innerHTML = '<div class="grid grid-2">' + data.zive.map(z => `
-    <div class="zapas" style="border:1px solid rgba(255,59,92,.4); border-radius:12px;">
+  box.innerHTML = '<div class="zive-grid">' + data.zive.map(z => `
+    <div class="zapas zivy">
       <div class="tym p"><span>${esc(z.domaci)}</span>${znak(z.znakDomaci)}</div>
       <div class="skore"><span class="live-tag">LIVE</span>${z.skoreDomaci ?? 0}:${z.skoreHoste ?? 0}</div>
       <div class="tym"><span>${esc(z.hoste)}</span>${znak(z.znakHoste)}</div>
-      <div class="meta">${z.skupina ? esc(z.skupina.replace('GROUP_','Skupina ')) : ''}</div>
+      <div class="meta">${z.skupina ? esc(skupinaJmeno(z.skupina)) : ''}</div>
     </div>`).join('') + '</div>';
 }
 
 /* ===== TABULKY A POSTUP ===== */
-function skupinaJmeno(klic) { return klic.replace('GROUP_', 'Skupina '); }
+function skupinaJmeno(klic) { return String(klic).replace('GROUP_', 'Skupina '); }
 function gdZ(r) { const [a, b] = String(r.skore).split(':').map(Number); return (a || 0) - (b || 0); }
 function gfZ(r) { return Number(String(r.skore).split(':')[0]) || 0; }
 function skupinyUzavrene() {
@@ -174,8 +246,8 @@ function vykresliTabulky() {
   if (!klice.length) { box.innerHTML = '<div class="prazdno">Tabulky zatím nejsou k dispozici.</div>'; return; }
   const druzi = nejlepsiDruzi();
   box.innerHTML = klice.map(k => `
-    <div style="background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:12px; padding:10px;">
-      <div style="font-weight:900; margin-bottom:6px;">${esc(skupinaJmeno(k))}</div>
+    <div class="skupina">
+      <h3>${esc(skupinaJmeno(k))}</h3>
       <table>
         <thead><tr><th class="t">Tým</th><th>Z</th><th>V</th><th>R</th><th>P</th><th>Skóre</th><th>B</th></tr></thead>
         <tbody>${data.skupiny[k].map(r => {
@@ -202,8 +274,10 @@ function vykresliPostup() {
   const vsichni = [...vitezove, ...druzi];
   const vsechnyUzavrene = klice.every(k => uzavrene(k));
   box.innerHTML = vsichni.length ? vsichni.map(r => `
-    <span class="postup-chip">${znak(r.znak)} ${esc(r.tym)}
-      <small>${esc(skupinaJmeno(r.skupina))} · ${esc(r.duvod)}${vsechnyUzavrene ? '' : ' (zatím)'}</small></span>`).join('')
+    <div class="postup-chip">${znak(r.znak)}
+      <div class="info">${esc(r.tym)}
+        <small>${esc(skupinaJmeno(r.skupina))} · ${esc(r.duvod)}${vsechnyUzavrene ? '' : ' (zatím)'}</small>
+      </div></div>`).join('')
     : '<div class="prazdno">Zatím žádný tým.</div>';
   document.getElementById('postupPoznamka').textContent =
     `Postupuje první tým z každé skupiny a navíc ${POSTUP_NEJLEPSI_DRUZI} nejlepších druhých (body, rozdíl skóre, vstřelené góly). ` +
