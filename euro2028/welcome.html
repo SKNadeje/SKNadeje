@@ -3,65 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EURO 2028 · Info · Naděje</title>
+<title>EURO 2028 · Naděje</title>
 <link rel="icon" href="../logo-nadeje.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root { --fial:#2e6bff; --gold:#d4af37; --text:#eef2ff; --muted:rgba(238,242,255,.65); --line:rgba(255,255,255,.12); }
-* { box-sizing:border-box; }
-body { margin:0; font-family:'Inter',system-ui,sans-serif; color:var(--text); min-height:100vh;
-  background: radial-gradient(900px 500px at 50% -10%, #1a2f78 0%, transparent 60%), linear-gradient(180deg,#0a1240,#05081c 70%); }
-.wrap { max-width:720px; margin:0 auto; padding:24px 16px 40px; }
-.zpet { color:var(--muted); text-decoration:none; font-size:.9em; }
-.hero { text-align:center; margin:18px 0 22px; }
-.hero .rok { color:var(--gold); font-weight:900; letter-spacing:3px; font-size:.9em; }
-.hero h1 { margin:6px 0 8px; font-size:2.2em; font-weight:900; letter-spacing:.5px; }
-.hero p { color:var(--muted); margin:0; font-style:italic; }
-.karta { background:rgba(46,107,255,.07); border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin-bottom:14px; }
-.karta h2 { margin:0 0 8px; font-size:1.05em; }
-.karta p, .karta li { line-height:1.55; font-size:.95em; }
-.karta ul { margin:0; padding-left:18px; }
-.stitek { display:inline-block; font-size:.78em; font-weight:700; border:1px solid var(--line); border-radius:999px; padding:4px 10px; margin:3px 4px 3px 0; color:var(--muted); }
-.cta { display:block; text-align:center; margin:22px 0 10px; padding:14px; border-radius:14px; background:linear-gradient(135deg,#2e6bff,#1b4fd6); color:#fff; font-weight:900; text-decoration:none; letter-spacing:.5px; box-shadow:0 8px 24px rgba(46,107,255,.35); }
-.poznamka { text-align:center; color:var(--muted); font-size:.82em; margin-top:18px; }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05070f}
+body{min-height:100vh;color:#f0e6c8;font-family:'Inter',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px;text-align:center;
+  background:radial-gradient(900px 600px at 50% 30%,rgba(212,175,55,.10),transparent 70%),#05070f}
+.presents{font-size:.66rem;letter-spacing:6px;color:rgba(212,175,55,.55);font-weight:700;text-transform:uppercase}
+.trofej{display:block;height:min(38vh,340px);width:auto;margin:22px auto 8px;filter:drop-shadow(0 0 34px rgba(212,175,55,.35));animation:plove 5s ease-in-out infinite}
+.trofej-zalozni{display:none;font-size:6rem;margin:16px 0}
+@keyframes plove{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.tip{font-size:.8rem;letter-spacing:5px;color:rgba(212,175,55,.6);font-weight:700;text-transform:uppercase;margin-top:14px}
+h1{margin:10px 0 0;font-size:clamp(2.2rem,6vw,3.6rem);font-weight:900;text-transform:uppercase;letter-spacing:5px;line-height:1.05;
+  background:linear-gradient(135deg,#d4af37 0%,#f0e6c8 50%,#b8901e 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.host{font-size:.8rem;color:rgba(212,175,55,.5);letter-spacing:2px;margin-top:14px;font-weight:600}
+.rule{width:120px;height:1px;background:linear-gradient(90deg,transparent,#d4af37,transparent);margin:26px auto}
+.vstup{display:inline-block;background:linear-gradient(135deg,#d4af37,#9a7b1e);color:#05070f;border:none;padding:16px 56px;border-radius:12px;font-size:.9rem;font-weight:900;letter-spacing:4px;text-transform:uppercase;text-decoration:none;box-shadow:0 10px 30px rgba(212,175,55,.3);transition:transform .2s}
+.vstup:hover{transform:translateY(-2px)}
+.hosti{display:flex;gap:18px;justify-content:center;align-items:center;margin-top:28px}
+.hosti img{height:46px;width:auto;border-radius:6px;border:1px solid rgba(212,175,55,.3);box-shadow:0 6px 16px rgba(0,0,0,.5);animation:mavat 3.5s ease-in-out infinite;transform-origin:left center}
+.hosti img:nth-child(2){animation-delay:.7s}
+@keyframes mavat{0%{transform:skewX(0) scaleX(1)}15%{transform:skewX(-2.5deg) scaleX(.97)}35%{transform:skewX(2deg) scaleX(1.02)}55%{transform:skewX(-1.5deg) scaleX(.98)}75%{transform:skewX(1.5deg) scaleX(1.01)}100%{transform:skewX(0) scaleX(1)}}
+.zpet{margin-top:26px;font-size:.78rem;color:rgba(240,230,200,.5);text-decoration:none;letter-spacing:.5px}
+.zpet:hover{color:#d4af37}
+.poznamka{margin-top:14px;font-size:.72rem;color:rgba(240,230,200,.4)}
+@media (min-width:768px){ .hosti img{height:64px} }
 </style>
 </head>
 <body>
-<div class="wrap">
+  <div class="presents">SK Naděje presents</div>
+  <img class="trofej" src="euro_trophy.png" alt="Pohár pro vítěze EURO"
+       onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+  <div class="trofej-zalozni">🏆</div>
+  <div class="tip">Kvalifikace</div>
+  <h1>EURO 2028</h1>
+  <div class="host">Velká Británie · Irsko</div>
+  <div class="rule"></div>
+  <a class="vstup" href="index.html">⚽ Vstoupit</a>
+  <div class="hosti">
+    <img src="https://flagcdn.com/w320/gb.png" alt="Velká Británie">
+    <img src="https://flagcdn.com/w320/ie.png" alt="Irsko">
+  </div>
   <a class="zpet" href="../hub.html">← Zpět na výběr turnajů</a>
-
-  <div class="hero">
-    <div class="rok">2028</div>
-    <h1>EURO 2028</h1>
-    <p>„Kvalifikace začne příští rok. Až vyrazí, sleduj tabulky, zápasy a postupující živě.“</p>
-  </div>
-
-  <div class="karta">
-    <h2>Co tu najdeš</h2>
-    <ul>
-      <li>Tabulky skupin kvalifikace, aktualizované z oficiálních dat.</li>
-      <li>Rozpis zápasů: nadcházející i odehrané.</li>
-      <li>Živé zápasy s průběžným skóre.</li>
-      <li>Přehled postupujících týmů.</li>
-    </ul>
-  </div>
-
-  <div class="karta">
-    <h2>Jak to funguje</h2>
-    <p>Data se stahují z veřejného datového zdroje a obnovují se automaticky. Když hraje zápas, stránka se obnovuje častěji. Tipovačka zatím není, přidáme ji později.</p>
-    <div style="margin-top:8px;">
-      <span class="stitek">📊 Tabulky</span><span class="stitek">📅 Rozpis</span><span class="stitek">🔴 Live</span><span class="stitek">✅ Postup</span>
-    </div>
-  </div>
-
-  <div class="karta">
-    <h2>Proč sledovat</h2>
-    <p>Kvalifikace rozhoduje, které týmy pojedou na turnaj. Každý zápas může změnit pořadí ve skupině, takže se vyplatí sledovat průběh od začátku.</p>
-  </div>
-
-  <a class="cta" href="index.html">Otevřít přehled kvalifikace ⚽</a>
-
-  <div class="poznamka">Informační stránka. Tipování ani body zatím neobsahuje.</div>
-</div>
+  <div class="poznamka">Tipování zatím není. Stránka ukazuje kvalifikaci.</div>
 </body>
 </html>
