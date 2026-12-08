@@ -40,16 +40,18 @@ body{min-height:100vh;color:var(--text);font-family:'Inter',system-ui,sans-serif
 .nav a:hover{border-color:var(--accent);color:var(--accent)}
 
 /* velké vlajky pořadatelů v hero panelu (jako u MS) */
-.hosti{display:flex;justify-content:center;gap:16px;align-items:flex-end;margin:6px 0 4px}
-.hosti img{height:62px;width:auto;border-radius:6px;border:1px solid rgba(212,175,55,.3);box-shadow:0 6px 16px rgba(0,0,0,.5),0 0 10px rgba(212,175,55,.1);animation:mavat 3.5s ease-in-out infinite;transform-origin:left center}
-.hosti img:nth-child(2){animation-delay:.7s}
+.hosti{display:grid;grid-template-columns:1fr 1fr;gap:0;width:100%;margin:0 0 14px;border-radius:14px;overflow:hidden;border:1px solid rgba(212,175,55,.25);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.hosti img{height:clamp(96px,13vw,160px);width:100%;object-fit:cover;display:block;animation:none}
+
 @keyframes mavat{0%{transform:skewX(0) scaleX(1)}15%{transform:skewX(-2.5deg) scaleX(.97)}35%{transform:skewX(2deg) scaleX(1.02)}55%{transform:skewX(-1.5deg) scaleX(.98)}75%{transform:skewX(1.5deg) scaleX(1.01)}100%{transform:skewX(0) scaleX(1)}}
-@media (min-width:1000px){ .hosti img{height:110px} }
-.hero{background:rgba(212,175,55,.03)}
+
+.hero{background:transparent}
+.hero .mini-bar{max-width:580px;width:100%}
+.hero h1{white-space:nowrap}
 .hero h1{font-size:4.2rem;letter-spacing:6px}
 
 /* postranní trofeje (jako u MS) */
-.side-trofej{position:fixed;top:50%;transform:translateY(-50%);height:min(78vh,720px);width:auto;pointer-events:none;opacity:.85;z-index:0;filter:drop-shadow(0 0 30px rgba(212,175,55,.25))}
+.side-trofej{position:fixed;top:50%;transform:translateY(-50%);height:min(64vh,580px);width:auto;pointer-events:none;opacity:.22;z-index:0;filter:blur(1.5px) saturate(.7) drop-shadow(0 0 40px rgba(212,175,55,.2))}
 .side-trofej.l{left:2%}
 .side-trofej.r{right:2%}
 @media (max-width:999px){ .side-trofej{display:none} }
@@ -139,7 +141,8 @@ body.turnaj #blokTurnaj{display:block}
 /* PC – celá šířka */
 @media (min-width:1000px){
   .wrap{display:grid;grid-template-columns:minmax(320px,380px) minmax(0,1fr) minmax(360px,440px);column-gap:24px;row-gap:24px;align-items:start;max-width:none;padding:28px 28px 56px}
-  .hero{grid-column:1/-1;padding:8px 0 4px}
+  .hero{grid-column:1/-1;padding:8px 0 4px;display:flex;flex-direction:column;align-items:center;gap:18px}
+  .hero .hosti{margin:0}
   .hero h1{font-size:4.2rem}
   .hero .logo{width:110px}
   .levy,.stred,.pravy{display:flex;flex-direction:column;gap:24px;min-width:0}
@@ -162,10 +165,10 @@ body.turnaj #blokTurnaj{display:block}
 <div class="wrap">
 
   <header class="hero">
+    <div class="hosti"><img src="https://flagcdn.com/w320/gb.png" alt="Velká Británie"><img src="https://flagcdn.com/w320/ie.png" alt="Irsko"></div>
     <div class="mini-bar">
       <img class="logo" src="../logo-nadeje.png" alt="">
       <div class="kicker">SK Naděje · Kvalifikace 2027</div>
-      <div class="hosti"><img src="https://flagcdn.com/w320/gb.png" alt="Velká Británie"><img src="https://flagcdn.com/w320/ie.png" alt="Irsko"></div>
       <h1>EURO 2028</h1>
       <div class="sub">Evropské mistrovství · Velká Británie a Irsko</div>
       <div class="prepinac">
