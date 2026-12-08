@@ -5,142 +5,143 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EURO 2028 – kvalifikace · Naděje</title>
 <link rel="icon" href="../logo-nadeje.png">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --pitch:#06140e; --pitch2:#0a2318; --lime:#c6ff3d; --gold:#f7c948; --gold2:#ffdf7a;
-  --text:#f2f7f3; --muted:rgba(242,247,243,.6); --line:rgba(255,255,255,.1);
-  --card:rgba(255,255,255,.035); --live:#ff3d5a;
+  --bg:#05070f; --card:rgba(15,20,35,.72); --card-solid:#0f1423; --border:rgba(212,175,55,.18);
+  --accent:#d4af37; --accent2:#b8901e; --text:#f0e6c8; --muted:#7d8398;
+  --winner:#22c55e; --live:#ff3b5c; --winner-glow:rgba(34,197,94,.35);
 }
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--text);font-family:'Inter',system-ui,sans-serif;
-  background:
-    radial-gradient(900px 500px at 50% -120px,rgba(198,255,61,.18),transparent 70%),
-    linear-gradient(180deg,#0b2a1b 0%,var(--pitch) 45%,#030a07 100%);
-  background-attachment:fixed}
-/* hřiště: jemné čáry v pozadí */
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0;
-  background:
-   radial-gradient(circle at 50% 0,transparent 0,transparent 0),
-   linear-gradient(90deg,transparent 49.7%,rgba(255,255,255,.07) 49.7%,rgba(255,255,255,.07) 50.3%,transparent 50.3%);}
-body::after{content:"";position:fixed;left:50%;top:0;transform:translateX(-50%);width:min(520px,90vw);height:520px;pointer-events:none;z-index:0;
-  border:2px solid rgba(255,255,255,.06);border-radius:50%;}
-.wrap{position:relative;z-index:1;display:flex;flex-direction:column;gap:18px;padding:18px 16px 40px}
+html,body{margin:0;background:var(--bg)}
+body{min-height:100vh;color:var(--text);font-family:'Inter',system-ui,sans-serif;overflow-x:hidden;
+  background:radial-gradient(1400px 700px at 50% -200px,rgba(212,175,55,.10),transparent 70%),
+             radial-gradient(900px 500px at 0% 100%,rgba(30,60,140,.18),transparent 70%),var(--bg);background-attachment:fixed}
+.wrap{display:flex;flex-direction:column;gap:22px;width:100%;padding:24px 16px 48px}
 .levy,.stred,.pravy{display:contents}
-.blok{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(6px)}
-.blok h2{margin:0 0 14px;font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:1.5em;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:10px}
-.blok h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 
-/* HLAVIČKA */
-.hlava{order:0;text-align:center;padding:10px 6px 4px}
-.hlava .logo{width:84px;height:auto;display:block;margin:0 auto 6px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
-.hlava .kicker{font-size:.72em;letter-spacing:4px;text-transform:uppercase;color:var(--lime);font-weight:800}
-.hlava h1{margin:4px 0 0;font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:3.4em;line-height:.95;letter-spacing:2px;
-  background:linear-gradient(180deg,#ffffff 0%,var(--gold2) 55%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.nav{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
-.nav a{color:var(--text);text-decoration:none;border:1px solid var(--line);padding:7px 13px;border-radius:999px;font-size:.82em;font-weight:600;background:rgba(255,255,255,.03)}
-.nav a:hover{border-color:var(--lime);color:var(--lime)}
-.stav{font-size:.78em;color:var(--muted);margin-top:8px}
+/* HERO – jako úvodní část WC */
+.hero{text-align:center;padding:12px 0 6px;position:relative}
+.hero .mini-bar{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:14px;padding:22px 34px;border-radius:20px;
+  background:rgba(212,175,55,.03);border:1px solid rgba(212,175,55,.12);box-shadow:0 0 40px rgba(212,175,55,.05),0 4px 20px rgba(0,0,0,.4);max-width:94%}
+.hero .mini-bar::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:60%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.hero .logo{width:72px;height:auto;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
+.hero .kicker{font-size:.7rem;letter-spacing:3px;color:rgba(212,175,55,.6);font-weight:700;text-transform:uppercase}
+.hero h1{margin:0;font-size:2.8rem;font-weight:900;text-transform:uppercase;letter-spacing:5px;line-height:1;
+  background:linear-gradient(135deg,#f0e6c8 0%,#d4af37 40%,#f0e6c8 70%,#b8901e 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 12px rgba(212,175,55,.3))}
+.hero .sub{font-size:.7rem;color:rgba(212,175,55,.5);letter-spacing:3px;text-transform:uppercase;font-weight:700}
+.prepinac{display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.prepinac button{background:rgba(15,20,35,.6);color:var(--muted);border:1px solid rgba(212,175,55,.12);border-radius:30px;padding:9px 18px;font-family:inherit;font-size:.8rem;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:all .3s;backdrop-filter:blur(5px)}
+.prepinac button.on{background:linear-gradient(135deg,#d4af37,#b8901e);color:#0a0d1a;border-color:var(--accent);box-shadow:0 0 16px rgba(212,175,55,.4);transform:scale(1.04);font-weight:800}
+.stav{font-size:.75rem;color:var(--muted)}
+.nav{display:flex;gap:8px;justify-content:center}
+.nav a{color:var(--text);text-decoration:none;border:1px solid rgba(212,175,55,.15);padding:7px 14px;border-radius:30px;font-size:.78rem;font-weight:700;letter-spacing:.5px}
+.nav a:hover{border-color:var(--accent);color:var(--accent)}
 
-/* PŘEPÍNAČ */
-.prepinac{display:inline-flex;gap:4px;padding:5px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px;margin:16px auto 0}
-.prepinac button{background:transparent;color:var(--muted);border:0;border-radius:999px;padding:10px 18px;font-family:inherit;font-weight:800;font-size:.85em;letter-spacing:.3px;cursor:pointer;transition:.2s}
-.prepinac button.on{background:linear-gradient(135deg,var(--lime),#8fe21a);color:#06140e;box-shadow:0 6px 20px rgba(198,255,61,.25)}
+/* SEKCE – styl section-box z WC */
+.blok{background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:18px;overflow:hidden;
+  box-shadow:0 8px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(212,175,55,.06)}
+.blok > h2{margin:0;padding:16px 24px;background:rgba(5,8,20,.7);font-size:.85rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:rgba(212,175,55,.85);border-bottom:1px solid rgba(212,175,55,.08);display:flex;align-items:center;gap:10px}
+.blok > .obsah{padding:18px 20px}
+.blok > .legenda{padding:0 20px 16px}
+.legenda{font-size:.72rem;color:var(--muted);line-height:1.5;margin-top:12px}
 
 /* ŽIVĚ */
 #blokZive{order:1}
 .zive-grid{display:grid;grid-template-columns:1fr;gap:10px}
-.zapas{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:12px 8px;border-bottom:1px solid var(--line)}
+.zapas{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:12px 6px;border-bottom:1px solid rgba(212,175,55,.08)}
 .zapas:last-child{border-bottom:none}
-.tym{display:flex;align-items:center;gap:9px;font-weight:700;font-size:.95em;min-width:0}
+.tym{display:flex;align-items:center;gap:9px;font-weight:700;font-size:.9rem;min-width:0}
 .tym.p{justify-content:flex-end;text-align:right}
 .tym span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tym img,.znak{width:24px;height:24px;object-fit:contain;flex-shrink:0}
-.skore{font-family:'Anton',Impact,sans-serif;font-size:1.5em;letter-spacing:1px;background:rgba(0,0,0,.4);border:1px solid var(--line);padding:4px 12px;border-radius:10px;min-width:74px;text-align:center}
-.meta{grid-column:1/-1;font-size:.72em;color:var(--muted);text-align:center;letter-spacing:.3px}
-.zapas.zivy{background:linear-gradient(90deg,rgba(255,61,90,.12),rgba(255,61,90,.02));border:1px solid rgba(255,61,90,.45);border-radius:14px;border-bottom:1px solid rgba(255,61,90,.45);margin-bottom:8px}
-.live-tag{display:inline-flex;align-items:center;gap:5px;background:var(--live);color:#fff;font-size:.68em;font-weight:900;padding:3px 8px;border-radius:999px;margin-right:8px;animation:blik 1.2s infinite}
-.live-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
-@keyframes blik{50%{opacity:.45}}
+.skore{font-weight:900;font-size:1.25rem;letter-spacing:1px;background:rgba(5,8,20,.7);border:1px solid rgba(212,175,55,.2);padding:4px 12px;border-radius:10px;min-width:72px;text-align:center;color:var(--text)}
+.meta{grid-column:1/-1;font-size:.7rem;color:var(--muted);text-align:center;letter-spacing:.3px}
+.zapas.zivy{background:linear-gradient(90deg,rgba(255,59,92,.12),rgba(255,59,92,.02));border:1px solid rgba(255,59,92,.4);border-radius:12px;margin-bottom:8px}
+.live-tag{display:inline-block;background:var(--live);color:#fff;font-size:.66rem;font-weight:900;padding:3px 8px;border-radius:6px;margin-right:8px;letter-spacing:1px;animation:blik 1.2s infinite}
+@keyframes blik{50%{opacity:.4}}
 
 /* LOSOVÁNÍ */
-.losovani{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-.skupina{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:16px;padding:12px 12px 10px;overflow:hidden}
-.losovani .skupina::before{content:"";position:absolute;right:-18px;top:-18px;width:84px;height:84px;border-radius:50%;border:2px solid rgba(198,255,61,.1)}
-.skupina h3{margin:0 0 8px;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#2a1d00;font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:1.5em;box-shadow:0 6px 18px rgba(247,201,72,.25)}
-.losovani h3 + ul{margin-top:2px}
-.losovani ul{list-style:none;margin:0;padding:0;font-size:.88em}
-.losovani li{padding:6px 2px;border-top:1px solid var(--line);font-weight:600}
-.losovani li:first-child{border-top:none}
-.losovani li.playoff{color:var(--muted);font-style:italic;font-weight:500}
-.losovani li.playoff::before{content:"⚑ ";opacity:.6}
+#blokLosovani{order:2}
+.losovani{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.skupina{background:rgba(5,8,20,.55);border:1px solid rgba(212,175,55,.14);border-radius:14px;padding:12px 12px 10px}
+.skupina h3{margin:0 0 8px;font-size:.8rem;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;color:#0a0d1a;display:inline-block;padding:4px 12px;border-radius:20px;background:linear-gradient(135deg,#d4af37,#b8901e);box-shadow:0 0 14px rgba(212,175,55,.25)}
+.skupina ul{list-style:none;margin:0;padding:0;font-size:.86rem}
+.skupina li{padding:6px 2px;border-top:1px solid rgba(212,175,55,.08);font-weight:600}
+.skupina li:first-child{border-top:none}
+.skupina li.playoff{color:var(--muted);font-style:italic;font-weight:500}
+.skupina li.playoff::before{content:"⚑ ";color:var(--accent);opacity:.7}
 
 /* TABULKY */
+#blokTabulky{order:3}
 .tabulky{display:grid;grid-template-columns:1fr;gap:14px}
-table{width:100%;border-collapse:collapse;font-size:.84em}
-th,td{padding:8px 4px;text-align:right;border-top:1px solid var(--line)}
-th{color:var(--muted);font-weight:700;font-size:.85em;text-transform:uppercase;letter-spacing:.5px;border-top:none}
+.tabulky .skupina{background:rgba(5,8,20,.5)}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{padding:7px 4px;text-align:right;border-top:1px solid rgba(212,175,55,.08)}
+th{color:var(--muted);font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;border-top:none}
 td.t,th.t{text-align:left}
 td.t{display:flex;align-items:center;gap:8px}
 td.t img{width:20px;height:20px;object-fit:contain}
-tr.postup td{color:var(--lime)}
-tr.postup td:first-child{box-shadow:inset 3px 0 0 var(--lime)}
-.legenda{font-size:.76em;color:var(--muted);margin-top:12px;line-height:1.5}
+tr.postup td{color:var(--winner)}
+tr.postup td:first-child{box-shadow:inset 3px 0 0 var(--winner)}
+.tabulky .skupina h3{margin-bottom:10px}
 
 /* POSTUP */
-#blokPostup{order:3}
+#blokPostup{order:4}
 .postup-seznam{display:flex;flex-direction:column;gap:8px}
-.postup-chip{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(198,255,61,.14),rgba(198,255,61,.03));border:1px solid rgba(198,255,61,.35);border-radius:14px;padding:9px 12px;font-size:.92em;font-weight:800}
-.postup-chip::after{content:"✓";margin-left:auto;color:var(--lime);font-weight:900}
-.postup-chip small{display:block;color:var(--muted);font-weight:600;font-size:.82em;margin-top:1px}
+.postup-chip{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(34,197,94,.14),rgba(34,197,94,.03));border:1px solid rgba(34,197,94,.35);border-radius:12px;padding:9px 12px;font-size:.88rem;font-weight:800;box-shadow:0 0 12px var(--winner-glow)}
+.postup-chip::after{content:"✓";margin-left:auto;color:var(--winner);font-weight:900}
+.postup-chip small{display:block;color:var(--muted);font-weight:600;font-size:.78rem;margin-top:1px}
 .postup-chip .info{min-width:0}
 
 /* ROZPIS */
-#blokRozpis{order:4}
-.filtr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.filtr button{background:rgba(255,255,255,.03);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;font-family:inherit;font-size:.8em;font-weight:700}
-.filtr button.on{background:var(--gold);border-color:var(--gold);color:#2a1d00}
-.rozpis-sloupce{display:grid;grid-template-columns:1fr;gap:14px}
-.podnadpis{font-size:.8em;color:var(--lime);margin-bottom:6px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
-.prazdno{color:var(--muted);text-align:center;padding:16px;font-size:.92em}
+#blokRozpis{order:5}
+.filtr{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filtr button{background:rgba(15,20,35,.6);color:var(--muted);border:1px solid rgba(212,175,55,.12);border-radius:30px;padding:6px 14px;cursor:pointer;font-family:inherit;font-size:.76rem;font-weight:700}
+.filtr button.on{background:linear-gradient(135deg,#d4af37,#b8901e);color:#0a0d1a;border-color:var(--accent);font-weight:800}
+.rozpis-sloupce{display:grid;grid-template-columns:1fr;gap:16px}
+.podnadpis{font-size:.72rem;color:rgba(212,175,55,.7);margin-bottom:6px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.prazdno{color:var(--muted);text-align:center;padding:16px;font-size:.88rem}
 .chyba{color:#ff8a80}
 
 /* TURNAJ */
-#blokTurnaj{display:none;text-align:center;padding:34px 18px}
-#blokTurnaj h2{justify-content:center}
-#blokTurnaj h2::after{display:none}
-#blokTurnaj .trofej{font-size:4em;margin-bottom:6px;filter:drop-shadow(0 8px 20px rgba(247,201,72,.35))}
-#blokTurnaj .prazdno{padding:10px 0 0;font-size:1em;line-height:1.6;max-width:44ch;margin:0 auto}
-body.turnaj .stred > section:not(#blokTurnaj){display:none}
+#blokTurnaj{display:none;order:6;text-align:center}
+#blokTurnaj .obsah{padding:40px 22px}
+#blokTurnaj .trofej{font-size:4rem;margin-bottom:8px;filter:drop-shadow(0 8px 20px rgba(212,175,55,.35))}
+#blokTurnaj .prazdno{padding:8px 0 0;font-size:.95rem;line-height:1.6;max-width:46ch;margin:0 auto}
+body.turnaj section.blok:not(#blokTurnaj){display:none}
 body.turnaj #blokTurnaj{display:block}
-body.turnaj .pravy{display:none !important}
 
-/* PC */
+/* PC – celá šířka */
 @media (min-width:1000px){
-  .wrap{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;column-gap:26px;row-gap:0;align-items:start;max-width:1500px;margin:0 auto;padding:28px 24px 48px}
-  .levy,.stred,.pravy{display:flex;flex-direction:column;gap:20px;min-width:0}
-  .levy,.pravy{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;scrollbar-width:none}
-  .levy::-webkit-scrollbar,.pravy::-webkit-scrollbar{display:none}
-  .levy{grid-column:1}.stred{grid-column:2}.pravy{grid-column:3}
-  .hlava,#blokZive,#blokPostup,#blokTabulky,#blokRozpis,#blokLosovani{order:0}
-  .hlava{padding:20px 10px 8px}
-  .hlava .logo{width:150px}
-  .hlava h1{font-size:4.6em}
-  .nav{flex-wrap:wrap}
-  .losovani{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-  .tabulky{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+  .wrap{display:grid;grid-template-columns:minmax(320px,380px) minmax(0,1fr) minmax(360px,440px);column-gap:24px;row-gap:24px;align-items:start;max-width:none;padding:28px 28px 56px}
+  .hero{grid-column:1/-1;padding:8px 0 4px}
+  .hero h1{font-size:4.2rem}
+  .hero .logo{width:110px}
+  .levy,.stred,.pravy{display:flex;flex-direction:column;gap:24px;min-width:0}
+  .levy{grid-column:1;position:sticky;top:20px}
+  .stred{grid-column:2}
+  .pravy{grid-column:3;position:sticky;top:20px}
+  #blokZive,#blokPostup,#blokLosovani,#blokTabulky,#blokRozpis{order:0}
+  .losovani{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+  .tabulky{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
   .rozpis-sloupce{grid-template-columns:1fr 1fr}
-  .zive-grid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+  .zive-grid{grid-template-columns:1fr}
+  body.turnaj .stred{grid-column:1/-1}
+  body.turnaj .levy,body.turnaj .pravy{display:none}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <aside class="levy">
-    <div class="hlava">
+
+  <header class="hero">
+    <div class="mini-bar">
       <img class="logo" src="../logo-nadeje.png" alt="">
-      <div class="kicker">Kvalifikace · 2027</div>
-      <h1>EURO<br>2028</h1>
+      <div class="kicker">SK Naděje · Kvalifikace 2027</div>
+      <h1>EURO 2028</h1>
+      <div class="sub">Evropské mistrovství · Německo</div>
       <div class="prepinac">
         <button id="btnKval" class="on" onclick="nastavRezim('kvalifikace')">Kvalifikace</button>
         <button id="btnTurnaj" onclick="nastavRezim('turnaj')">Finálový turnaj</button>
@@ -148,55 +149,61 @@ body.turnaj .pravy{display:none !important}
       <div class="stav" id="stav">Načítám data…</div>
       <nav class="nav"><a href="welcome.html">ℹ️ Info</a><a href="../hub.html">🏠 Hub</a></nav>
     </div>
+  </header>
+
+  <aside class="levy">
+    <section class="blok" id="blokZive">
+      <h2>🔴 Právě hraje</h2>
+      <div class="obsah" id="zive"><div class="prazdno">Načítám…</div></div>
+    </section>
+    <section class="blok" id="blokPostup">
+      <h2>✅ Postupující</h2>
+      <div class="obsah postup-seznam" id="postup"><div class="prazdno">Načítám…</div></div>
+      <div class="legenda" id="postupPoznamka" style="padding:0 20px 16px"></div>
+    </section>
   </aside>
 
   <main class="stred">
-    <section class="blok" id="blokZive">
-      <h2>🔴 Právě hraje</h2>
-      <div id="zive"><div class="prazdno">Načítám…</div></div>
-    </section>
-
     <section class="blok" id="blokLosovani">
       <h2>🎲 Vylosované skupiny</h2>
-      <div class="losovani" id="losovani"></div>
+      <div class="obsah"><div class="losovani" id="losovani"></div></div>
       <div class="legenda">Prozatímní losování. Položky označené ⚑ jsou účastníci baráže, kteří se dosud neznají.</div>
     </section>
 
     <section class="blok" id="blokTabulky">
       <h2>📊 Tabulky skupin</h2>
-      <div class="tabulky" id="tabulky"><div class="prazdno">Načítám…</div></div>
+      <div class="obsah"><div class="tabulky" id="tabulky"><div class="prazdno">Načítám…</div></div></div>
       <div class="legenda">Zeleně: postupuje (1. místo nebo jeden z nejlepších druhých).</div>
     </section>
 
-    <section class="blok" id="blokRozpis">
-      <h2>📅 Rozpis zápasů</h2>
-      <div class="filtr" id="filtrSkupin"></div>
-      <div class="rozpis-sloupce">
-        <div>
-          <div class="podnadpis">Nadcházející</div>
-          <div id="nadchazejici"><div class="prazdno">Načítám…</div></div>
-        </div>
-        <div>
-          <div class="podnadpis">Odehrané</div>
-          <div id="dokoncene"><div class="prazdno">Načítám…</div></div>
-        </div>
-      </div>
-    </section>
-
     <section class="blok" id="blokTurnaj">
-      <div class="trofej">🏆</div>
-      <h2>Finálový turnaj EURO 2028</h2>
-      <div class="prazdno">Finálový turnaj se hraje až v roce 2028. Zatím tu nejsou žádná data, skupiny ani zápasy. Jakmile se losování uskuteční a data přibudou, objeví se tady.</div>
+      <h2>🏆 Finálový turnaj EURO 2028</h2>
+      <div class="obsah">
+        <div class="trofej">🏆</div>
+        <div class="prazdno">Finálový turnaj se hraje až v roce 2028. Zatím tu nejsou žádná data, skupiny ani zápasy. Jakmile se losování uskuteční a data přibudou, objeví se tady.</div>
+      </div>
     </section>
   </main>
 
   <aside class="pravy">
-    <section class="blok" id="blokPostup">
-      <h2>✅ Postupující</h2>
-      <div class="postup-seznam" id="postup"><div class="prazdno">Načítám…</div></div>
-      <div class="legenda" id="postupPoznamka"></div>
+    <section class="blok" id="blokRozpis">
+      <h2>📅 Rozpis zápasů</h2>
+      <div class="obsah">
+        <div class="filtr" id="filtrSkupin"></div>
+        <div class="rozpis-sloupce">
+          <div>
+            <div class="podnadpis">Nadcházející</div>
+            <div id="nadchazejici"><div class="prazdno">Načítám…</div></div>
+          </div>
+          <div>
+            <div class="podnadpis">Odehrané</div>
+            <div id="dokoncene"><div class="prazdno">Načítám…</div></div>
+          </div>
+        </div>
+      </div>
     </section>
   </aside>
+
 </div>
 
 <script>
