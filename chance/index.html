@@ -96,14 +96,26 @@ function vykresliKolo(j) {
   box.innerHTML = `<div class="zapasy-mrizka">${zapasy.map(z => karta(z, tipy[z.id])).join('')}</div>`;
 }
 
+function zbyva(iso) {
+  const ms = new Date(iso).getTime() - Date.now();
+  if (ms <= 0) return 'uzavřeno';
+  const min = Math.floor(ms / 60000);
+  const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
+  if (d > 0) return `zbývá ${d} d ${h} h`;
+  if (h > 0) return `zbývá ${h} h ${m} min`;
+  return `zbývá ${m} min`;
+}
+
 function karta(z, tip) {
   const muzeTipovat = z.otevreny && posledni.prihlasen;
   const skore = z.skore ? `${z.skore.domaci}:${z.skore.hoste}` : 'VS';
+  const uzaver = `Uzávěrka ${cDatum(z.datum)} · ${zbyva(z.datum)}`;
   let info;
-  if (tip) info = `Tvůj tip ${tip.domaci}:${tip.hoste}`;
-  else if (!z.otevreny) info = 'Netipoval jsi';
-  else if (!posledni.prihlasen) info = 'Přihlas se';
-  else info = 'Klikni a tipuj';
+  if (tip && z.otevreny) info = `✅ Tvůj tip ${tip.domaci}:${tip.hoste}<br><small>${uzaver}</small>`;
+  else if (tip) info = `✅ Tvůj tip ${tip.domaci}:${tip.hoste}`;
+  else if (!z.otevreny) info = 'Tipování uzavřeno';
+  else if (!posledni.prihlasen) info = `Přihlas se<br><small>${uzaver}</small>`;
+  else info = `Klikni a tipuj<br><small>${uzaver}</small>`;
 
   const klas = ['zapas-karta', tip ? 'tipnuto' : '', z.otevreny ? '' : 'uzavreno'].join(' ');
   const onclick = muzeTipovat ? `onclick="otevriTip('${z.id}')"` : '';
@@ -118,7 +130,9 @@ function karta(z, tip) {
       <div class="zprava" id="z-${z.id}" style="text-align:center;margin-top:6px"></div>
     </div>` : '';
 
+  const badge = tip ? '<div class="zk-badge">TVŮJ TIP</div>' : '';
   return `<div class="${klas}" id="k-${z.id}" ${onclick}>
+    ${badge}
     <div class="zk-tymy"><span class="zk-tym">${cEsc(z.domaci)}</span><span class="zk-skore">${skore}</span><span class="zk-tym">${cEsc(z.hoste)}</span></div>
     <div class="zk-cas">${cEsc(cDatum(z.datum))}</div>
     <div class="zk-info">${info}</div>
