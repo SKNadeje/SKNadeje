@@ -46,8 +46,10 @@ body{min-height:100vh;color:var(--text);font-family:'Inter',system-ui,sans-serif
 @keyframes mavat{0%{transform:skewX(0) scaleX(1)}15%{transform:skewX(-2.5deg) scaleX(.97)}35%{transform:skewX(2deg) scaleX(1.02)}55%{transform:skewX(-1.5deg) scaleX(.98)}75%{transform:skewX(1.5deg) scaleX(1.01)}100%{transform:skewX(0) scaleX(1)}}
 
 .hero{background:transparent}
-.hero .mini-bar{max-width:580px;width:100%}
-.hero h1{white-space:nowrap}
+.hero .mini-bar{max-width:none;width:100%;padding:22px 26px 26px;border-radius:22px;gap:12px}
+.hero .host-line{font-size:.78rem;letter-spacing:4px;color:rgba(212,175,55,.7);font-weight:800;text-transform:uppercase}
+.hero .hosti{margin:0}
+.hero h1{white-space:nowrap;font-size:clamp(2.6rem,6vw,5rem)}
 .hero h1{font-size:4.2rem;letter-spacing:6px}
 
 /* postranní trofeje (jako u MS) */
@@ -165,8 +167,9 @@ body.turnaj #blokTurnaj{display:block}
 <div class="wrap">
 
   <header class="hero">
-    <div class="hosti"><img src="https://flagcdn.com/w320/gb.png" alt="Velká Británie"><img src="https://flagcdn.com/w320/ie.png" alt="Irsko"></div>
     <div class="mini-bar">
+      <div class="hosti"><img src="https://flagcdn.com/w320/gb.png" alt="Velká Británie"><img src="https://flagcdn.com/w320/ie.png" alt="Irsko"></div>
+      <div class="host-line">United Kingdom · Ireland · 2028</div>
       <img class="logo" src="../logo-nadeje.png" alt="">
       <div class="kicker">SK Naděje · Kvalifikace 2027</div>
       <h1>EURO 2028</h1>
@@ -176,7 +179,7 @@ body.turnaj #blokTurnaj{display:block}
         <button id="btnTurnaj" onclick="nastavRezim('turnaj')">Finálový turnaj</button>
       </div>
       <div class="stav" id="stav">Načítám data…</div>
-      <nav class="nav"><a href="welcome.html">ℹ️ Info</a><a href="../hub.html">🏠 Hub</a></nav>
+      <nav class="nav"><a href="welcome.html">ℹ️ Info</a><a href="kviz/kviz.html">🧩 Kvíz</a><a href="../hub.html">🏠 Hub</a></nav>
     </div>
   </header>
 
