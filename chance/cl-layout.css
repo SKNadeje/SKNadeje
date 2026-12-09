@@ -1125,3 +1125,9 @@ body > .wrap { position: relative; z-index: 1; }
 }
 .klub-znak img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0f2d63; }
 .mr-name .klub-znak { width: 18px; height: 18px; font-size: .55rem; margin-right: 4px; }
+
+/* ===== v6: větší loga a názvy týmů ===== */
+.pravy-panel table.tabulka .klub-znak { width: 34px; height: 34px; margin-right: 10px; font-size: .8rem; }
+.pravy-panel table.tabulka td.t { font-size: 1.08em; font-weight: 700; }
+.mr-name { font-size: 1.12em; font-weight: 800; }
+.mr-name .klub-znak { width: 28px; height: 28px; margin-right: 6px; font-size: .7rem; }
