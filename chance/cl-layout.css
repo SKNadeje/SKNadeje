@@ -1000,12 +1000,21 @@ body.tema-vanoce .nav button::after { content: "🎄"; position: absolute; top: 
   border: 2px solid #9be02a !important;
   box-shadow: 0 0 0 3px rgba(155,224,42,.18), 0 0 30px rgba(155,224,42,.55) !important;
   transform: scale(1.02);
-  padding-top: 22px !important;
+  padding: 14px 14px 12px !important;
 }
-.match-card.tipnuto::after {
-  content: "TVŮJ TIP"; position: absolute; top: -11px; right: 14px;
-  background: #9be02a; color: #0f2d63; font-weight: 900; font-size: .68rem;
-  letter-spacing: 1px; padding: 3px 10px; border-radius: 999px;
+.zk-tvuj {
+  display: inline-block; margin: 0 auto 8px; background: #9be02a; color: #0f2d63;
+  font-weight: 900; font-size: .72rem; letter-spacing: 1px; padding: 4px 12px; border-radius: 999px;
+  box-shadow: 0 0 14px rgba(155,224,42,.6);
 }
+.match-card.tipnuto .mr { position: relative; }
 .match-card.tipnuto .mr-tip { font-size: .95em; color: #9be02a; text-shadow: 0 0 12px rgba(155,224,42,.6); }
 .match-card.tipnuto .mr-name { color: #ffffff; }
+
+/* ===== Tabulka v pravém panelu: celá šířka, názvy týmů bez zalamování ===== */
+@media (min-width: 1000px) {
+  .wrap { grid-template-columns: 280px minmax(0, 1fr) 540px !important; }
+}
+.pravy-panel table.tabulka { width: 100%; font-size: .92em; }
+.pravy-panel table.tabulka td.t, .pravy-panel table.tabulka th.t { white-space: nowrap; }
+.pravy-panel table.tabulka td.num, .pravy-panel table.tabulka th.num { white-space: nowrap; }
