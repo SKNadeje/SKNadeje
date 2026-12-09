@@ -1102,3 +1102,26 @@ body .zk-toggle-wrap button.zk-toggle:hover { box-shadow: 0 0 24px rgba(155,224,
 .tm-leg { text-align: center; font-size: .7rem; opacity: .55; margin-top: 12px; }
 tr.tym-radek { cursor: pointer; }
 tr.tym-radek:hover td { color: #9be02a; }
+
+/* ===== v5: pohár v pozadí, užší pravý sloupec se středovým zarovnáním, loga týmů ===== */
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%239be02a' d='M25 8h50v22c0 16-10 28-25 28S25 46 25 30V8zM8 12h12v8c0 10 4 14 9 16-6 2-10 0-13-2C8 30 8 22 8 12zM92 12H80v8c0 10-4 14-9 16 6 2 10 0 13-2 6-4 6-12 6-22zM42 60h16v18h14v10H28V78h14V60z'/%3E%3C/svg%3E") center 52% / min(62vmin, 560px) no-repeat;
+  opacity: .07;
+}
+body > .wrap { position: relative; z-index: 1; }
+@media (min-width: 1000px) {
+  body .wrap { grid-template-columns: 280px minmax(0, 1fr) 460px !important; }
+}
+.pravy-panel table.tabulka th, .pravy-panel table.tabulka td { text-align: center !important; }
+.pravy-panel table.tabulka td.t { white-space: normal; }
+.pravy-panel table.tabulka td.t { display: table-cell; }
+
+.klub-znak {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; overflow: hidden;
+  vertical-align: middle; background: rgba(155,224,42,.16); border: 1px solid rgba(155,224,42,.35);
+  font-size: .62rem; font-weight: 800; color: #9be02a; flex-shrink: 0;
+}
+.klub-znak img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0f2d63; }
+.mr-name .klub-znak { width: 18px; height: 18px; font-size: .55rem; margin-right: 4px; }
