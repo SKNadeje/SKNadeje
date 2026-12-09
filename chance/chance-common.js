@@ -1,6 +1,6 @@
 /* Společné části pro Chance ligu. Doplň jen ANON_KLIC (Supabase → Project Settings → API → anon public). */
 const CL_SB_URL = 'https://vlabocwezmpwnxrwxihs.supabase.co';
-const CL_SB_KLIC = 'sb_publishable_H9egZ3Rrq5LYi02NxpvjCQ_xDXOQP4X';
+const CL_SB_KLIC = 'SEM_VLOZ_ANON_KLIC';
 const CL_FN_URL = CL_SB_URL + '/functions/v1/chance-liga';
 
 const sb = window.supabase.createClient(CL_SB_URL, CL_SB_KLIC);
@@ -26,6 +26,14 @@ async function cPost(body) {
 
 function cEsc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Ukáže odkaz „Admin“ v navigaci, pokud je přihlášený uživatel admin.
+async function cUkazAdmina() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return;
+  const j = await cPost({ akce: 'admin_zapasy' });
+  if (j.ok) document.querySelectorAll('#nav-admin').forEach(el => el.style.display = '');
 }
 
 function cDatum(iso) {
