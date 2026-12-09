@@ -137,7 +137,9 @@ tr.postup td:first-child{box-shadow:inset 3px 0 0 var(--winner)}
 #blokTurnaj .trofej{display:block;margin:0 auto 10px;height:150px;width:auto;max-width:80%;object-fit:contain;filter:drop-shadow(0 10px 26px rgba(212,175,55,.35))}
 .trofej-zalozni{display:none;font-size:4rem;margin-bottom:8px}
 #blokTurnaj .prazdno{padding:8px 0 0;font-size:.95rem;line-height:1.6;max-width:46ch;margin:0 auto}
-body.turnaj section.blok:not(#blokTurnaj){display:none}
+body.turnaj section.blok:not(#blokTurnaj):not(#blokZebricek){display:none}
+body.turnaj #blokZive,body.turnaj #blokPostup{display:none}
+body.turnaj #blokZebricek{display:block}
 body.turnaj #blokTurnaj{display:block}
 
 /* PC – celá šířka */
@@ -154,8 +156,9 @@ body.turnaj #blokTurnaj{display:block}
   .tabulky{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
   .rozpis-sloupce{grid-template-columns:1fr 1fr}
   .zive-grid{grid-template-columns:1fr}
-  body.turnaj .stred{grid-column:1/-1}
-  body.turnaj .levy,body.turnaj .pravy{display:none}
+  body.turnaj .stred{grid-column:2}
+  body.turnaj .pravy{display:none}
+  body.turnaj .levy{display:flex}
 }
 </style>
 </head>
@@ -176,7 +179,7 @@ body.turnaj #blokTurnaj{display:block}
         <button id="btnTurnaj" onclick="nastavRezim('turnaj')">Finálový turnaj</button>
       </div>
       <div class="stav" id="stav">Načítám data…</div>
-      <nav class="nav"><a href="welcome.html">ℹ️ Info</a><a href="kviz/kviz.html">🧩 Kvíz</a><a href="../hub.html">🏠 Hub</a></nav>
+      <nav class="nav"><a href="welcome.html">ℹ️ Info</a><a href="kviz/kviz.html">🧩 Kvíz</a><a href="kviz/profil.html">👤 Profil</a><a href="kviz/admin.html">🛠 Admin</a><a href="../hub.html">🏠 Hub</a></nav>
     </div>
   </header>
 
@@ -233,10 +236,16 @@ body.turnaj #blokTurnaj{display:block}
         </div>
       </div>
     </section>
+    <section class="blok" id="blokZebricek">
+      <h2>🏆 Žebříček kvízů</h2>
+      <div class="obsah" id="zebricekIndex"><div class="prazdno">Načítám…</div></div>
+    </section>
   </aside>
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="kviz/kviz-common.js"></script>
 <script>
 /* ===== NASTAVENÍ ===== */
 const EURO_URL = 'https://vlabocwezmpwnxrwxihs.supabase.co/functions/v1/euro-data';
@@ -323,6 +332,8 @@ function nastavRezim(r) {
   document.body.classList.toggle('turnaj', r === 'turnaj');
   document.getElementById('btnKval').classList.toggle('on', r === 'kvalifikace');
   document.getElementById('btnTurnaj').classList.toggle('on', r === 'turnaj');
+  const zeb = document.getElementById('blokZebricek');
+  if (zeb) document.querySelector(r === 'turnaj' ? '.levy' : '.pravy').appendChild(zeb);
 }
 
 function vykresli() {
@@ -441,6 +452,22 @@ function vykresliRozpis() {
 
 renderLosovani();
 nacti();
+
+function nactiZebricekIndex() {
+  const box = document.getElementById('zebricekIndex');
+  eGet('zebricek').then(j => {
+    if (!j.ok) { box.innerHTML = '<div class="prazdno">Žebříček se nepodařilo načíst.</div>'; return; }
+    if (!j.zebricek.length) { box.innerHTML = '<div class="prazdno">Zatím nikdo nic neuhodl.</div>'; return; }
+    const medaile = ['🥇', '🥈', '🥉'];
+    box.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:.85rem">' +
+      j.zebricek.slice(0, 10).map((r, i) => `<tr style="${r.ja ? 'color:var(--gold);font-weight:800' : ''}">
+        <td style="padding:7px 4px;border-top:1px solid rgba(212,175,55,.08)">${medaile[i] || (i + 1) + '.'}</td>
+        <td style="padding:7px 4px;border-top:1px solid rgba(212,175,55,.08)">${eEsc(r.jmeno)}${r.ja ? ' (ty)' : ''}</td>
+        <td style="padding:7px 4px;border-top:1px solid rgba(212,175,55,.08);text-align:right"><b>${r.uhodnuto}</b></td></tr>`).join('') +
+      '</table>';
+  }).catch(() => { box.innerHTML = '<div class="prazdno">Žebříček se nepodařilo načíst.</div>'; });
+}
+nactiZebricekIndex();
 </script>
 </body>
 </html>
