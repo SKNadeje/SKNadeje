@@ -99,7 +99,7 @@ function vykresliKolo(j) {
   let tlacitko = '';
   if (tipnuty) {
     vybrane = rozbaleno ? zapasy : [tipnuty];
-    tlacitko = `<div class="zk-toggle-wrap"><button class="zk-toggle" onclick="prepniSeznamKola()">${rozbaleno ? '▴ Sbalit, nechat jen vybraný zápas' : '▾ Rozbalit zápasy kola (změnit tip nebo vybrat jiný)'}</button></div>`;
+    tlacitko = `<div class="zk-toggle-wrap"><button class="zk-toggle" onclick="prepniSeznamKola()">${rozbaleno ? '▴ Sbalit – nechat jen vybraný zápas' : '▾ Změnit tip / vybrat jiný zápas'}</button></div>`;
   }
   box.innerHTML = `${tlacitko}<div class="zapasy-mrizka">${vybrane.map(z => karta(z, tipy[z.id], (j.rozlozeni || {})[z.id])).join('')}</div>`;
 }
