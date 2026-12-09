@@ -6,8 +6,8 @@
 <title>Chance liga · Tipovačka · Naděje</title>
 <link rel="icon" href="../logo-nadeje.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="chance.css?v=3">
-<link rel="stylesheet" href="cl-layout.css?v=3">
+<link rel="stylesheet" href="chance.css?v=4">
+<link rel="stylesheet" href="cl-layout.css?v=5">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
@@ -50,7 +50,7 @@
 
 </div>
 
-<script src="chance-common.js?v=3"></script>
+<script src="chance-common.js?v=5"></script>
 <script>
 let posledni = null;
 
@@ -174,9 +174,9 @@ function karta(z, tip, rozl) {
   return `<div class="${klas}" id="k-${z.id}" ${onclick}>
     ${tvuj}
     <div class="mr">
-      <div class="mr-side"><span class="mr-name">${cEsc(z.domaci)}</span></div>
+      <div class="mr-side"><span class="mr-name">${klubLogo(z.domaci)}${cEsc(z.domaci)}</span></div>
       <div class="mr-center">${horni}${stav}<div class="mr-cas">${cEsc(cas)}</div></div>
-      <div class="mr-side host"><span class="mr-name">${cEsc(z.hoste)}</span></div>
+      <div class="mr-side host"><span class="mr-name">${klubLogo(z.hoste)}${cEsc(z.hoste)}</span></div>
     </div>
     ${pruhTipu(rozl, z)}
     ${formular}
@@ -266,7 +266,7 @@ function vykresliTabulku(radky) {
     <thead><tr><th>#</th><th class="t">Tým</th><th class="num">Z</th><th class="num">Sk</th><th class="num">B</th></tr></thead>
     <tbody>${radky.map(r => `<tr class="tym-radek" data-tym="${cEsc(r.tym)}" onclick="otevriTym(this.dataset.tym)">
       <td>${r.pozice}</td>
-      <td class="t">${cEsc(r.tym)}</td>
+      <td class="t">${klubLogo(r.tym)}${cEsc(r.tym)}</td>
       <td class="num">${r.zapasy}</td>
       <td class="num">${cEsc(r.skore)}</td>
       <td class="num"><b>${r.body}</b></td></tr>`).join('')}</tbody></table>`;
