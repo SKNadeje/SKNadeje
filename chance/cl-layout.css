@@ -1145,3 +1145,8 @@ body > .wrap { position: relative; z-index: 1; }
 @media (max-width: 640px) {
   .zapasy-mrizka { grid-template-columns: 1fr !important; }
 }
+
+/* ===== v8: název týmu zleva hned vedle loga ===== */
+.pravy-panel table.tabulka th.t, .pravy-panel table.tabulka td.t { text-align: left !important; }
+.pravy-panel table.tabulka td.t { display: table-cell; }
+.pravy-panel table.tabulka td.t .klub-znak { vertical-align: middle; }
