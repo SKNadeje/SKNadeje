@@ -826,3 +826,20 @@ th, table th, .tabulka th { color: #9be02a !important; }
 .nav button { color: #9be02a !important; }
 .nav button.tady, .nav .tady { color: #0f2d63 !important; }
 .vs, .tip-inputy span, tr.ja td { color: #9be02a !important; }
+
+/* ===== Celá tabulka: pravý panel se nelepí a posouvá se se stránkou ===== */
+@media (min-width: 1000px) {
+  .pravy-panel { position: static !important; max-height: none !important; overflow: visible !important; }
+}
+
+/* ===== Layout: levý žebříček | střed tipovačka | vpravo dva sloupce (zápasy kola + tabulka) ===== */
+@media (min-width: 1000px) {
+  .wrap { grid-template-columns: 260px minmax(0, 1fr) 720px !important; }
+  .pravy-panel {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  #sekce-kolo { margin-top: 0 !important; }
+}
