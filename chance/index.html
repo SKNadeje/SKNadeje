@@ -35,8 +35,10 @@
   <div class="stav" id="stav" style="text-align:center;font-size:.8rem;opacity:.7;margin-bottom:10px">Načítám…</div>
 
   <div class="sekce on" id="sekce-tipy">
-    <div class="obsah" id="tip"><div class="prazdno">Načítám…</div></div>
+    <h2 style="font-size:1rem;margin:0 0 6px">🎯 Vyber si zápas kola <span id="koloCislo"></span></h2>
+    <div class="muted" style="font-size:.85rem;margin-bottom:12px">Můžeš tipovat jen jeden zápas v kole. Klikni na zápas a zadej výsledek.</div>
     <div class="prihlas-vyzva" id="prihlas-vyzva" style="display:none;"></div>
+    <div class="obsah" id="kolo"><div class="prazdno">Načítám…</div></div>
   </div>
 
   <aside class="pravy-panel">
@@ -44,29 +46,25 @@
       <h2 style="font-size:1rem;margin:0 0 10px">📊 Tabulka</h2>
       <div class="obsah" id="tabulka"><div class="prazdno">Načítám…</div></div>
     </div>
-    <div class="sekce on" id="sekce-kolo" style="margin-top:16px">
-      <h2 style="font-size:1rem;margin:0 0 10px">📅 Zápasy kola <span id="koloCislo"></span></h2>
-      <div class="obsah kolo-seznam" id="kolo"><div class="prazdno">Načítám…</div></div>
-    </div>
   </aside>
 
 </div>
 
 <script src="chance-common.js"></script>
 <script>
+let posledni = null;
+
 async function nacti() {
   const j = await cGet('zapasy');
   const stav = document.getElementById('stav');
   if (!j.ok) { stav.innerHTML = `<span class="chyba">${cEsc(j.chyba || 'Data se nenačetla.')}</span>`; return; }
+  posledni = j;
   stav.textContent = 'Aktualizováno ' + new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
-  document.getElementById('koloCislo').textContent = j.tipovany ? `· ${j.tipovany.kolo}. kolo` : '';
   document.body.className = 'tema-' + (j.tema || 'vychozi');
   vykresliOznameni(j.oznameni || []);
-  vykresliTip(j);
+  vykresliVyzvu(j);
+  vykresliKolo(j);
   vykresliTabulku(j.tabulka);
-  // zápasy kola = všechny zápasy stejného kola jako tipovaný
-  const kolo = j.tipovany ? j.tipovany.kolo : null;
-  vykresliKolo(kolo ? j.zapasy.filter(z => z.kolo === kolo) : []);
   nactiZebricek();
   setTimeout(nacti, 60000);
 }
@@ -79,49 +77,74 @@ function vykresliOznameni(seznam) {
     seznam.map(o => `<div class="polozka"><span>${cEsc(o.text)}<br><small>${cEsc(cDatum(o.created_at))}</small></span></div>`).join('');
 }
 
-function vykresliTip(j) {
-  const box = document.getElementById('tip');
-  const z = j.tipovany;
-  const vyzva = document.getElementById('prihlas-vyzva');
-  if (!j.prihlasen) {
-    vyzva.style.display = 'block';
-    vyzva.innerHTML = 'Pro tipování se musíš přihlásit.<br><br><a href="profil.html">→ Přihlásit se</a>';
-  } else {
-    vyzva.style.display = 'none';
-  }
-  if (!z) { box.innerHTML = '<div class="prazdno">Teď se netipuje žádný zápas.</div>'; return; }
-  const uzavreno = !z.otevreny;
-  const mujTip = j.mujTip;
-  let ovladani = '';
-  if (!j.prihlasen) {
-    ovladani = '';
-  } else if (uzavreno) {
-    ovladani = `<div class="uzavreno" style="text-align:center">Tipování je uzavřené.${mujTip ? ` Tvůj tip: ${mujTip.domaci}:${mujTip.hoste}` : ' Netipoval jsi.'}</div>`;
-  } else {
-    ovladani = `<div class="tip-inputy">
-        <input type="number" min="0" max="30" id="tipDom" value="${mujTip ? mujTip.domaci : ''}">
-        <span>:</span>
-        <input type="number" min="0" max="30" id="tipHos" value="${mujTip ? mujTip.hoste : ''}">
-      </div>
-      <div style="text-align:center"><button class="btn" onclick="uloz('${cEsc(z.id)}')">${mujTip ? 'Změnit tip' : 'Uložit tip'}</button></div>
-      <div class="zprava" id="tipZprava" style="text-align:center"></div>`;
-  }
-  box.innerHTML = `
-    <div class="tip-zapas">
-      <div class="tym"><span>${cEsc(z.domaci)}</span></div>
-      <div class="vs">VS<br><small>${cEsc(cDatum(z.datum))}</small></div>
-      <div class="tym"><span>${cEsc(z.hoste)}</span></div>
-    </div>
-    ${ovladani}`;
+function vykresliVyzvu(j) {
+  const box = document.getElementById('prihlas-vyzva');
+  if (j.prihlasen) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  box.innerHTML = 'Pro tipování se musíš přihlásit.<br><br><a href="profil.html">→ Přihlásit se</a>';
 }
 
-async function uloz(zapasId) {
-  const dom = document.getElementById('tipDom').value;
-  const hos = document.getElementById('tipHos').value;
-  const z = document.getElementById('tipZprava');
-  const j = await cPost({ akce: 'tip', zapas_id: zapasId, domaci: dom, hoste: hos });
-  z.className = 'zprava ' + (j.ok ? 'ok' : 'bad');
-  z.textContent = j.ok ? 'Tip je uložený.' : (j.chyba || 'Něco se pokazilo.');
+function vykresliKolo(j) {
+  const box = document.getElementById('kolo');
+  const kolo = j.kolo;
+  document.getElementById('koloCislo').textContent = kolo ? `· ${kolo}. kolo` : '';
+  if (!kolo) { box.innerHTML = '<div class="prazdno">Teď se netipuje žádný zápas.</div>'; return; }
+
+  const tipy = {};
+  (j.mujTipKolo || []).forEach(t => { tipy[String(t.zapas_id)] = t; });
+  const zapasy = j.zapasy.filter(z => z.kolo === kolo);
+  box.innerHTML = `<div class="zapasy-mrizka">${zapasy.map(z => karta(z, tipy[z.id])).join('')}</div>`;
+}
+
+function karta(z, tip) {
+  const muzeTipovat = z.otevreny && posledni.prihlasen;
+  const skore = z.skore ? `${z.skore.domaci}:${z.skore.hoste}` : 'VS';
+  let info;
+  if (tip) info = `Tvůj tip ${tip.domaci}:${tip.hoste}`;
+  else if (!z.otevreny) info = 'Netipoval jsi';
+  else if (!posledni.prihlasen) info = 'Přihlas se';
+  else info = 'Klikni a tipuj';
+
+  const klas = ['zapas-karta', tip ? 'tipnuto' : '', z.otevreny ? '' : 'uzavreno'].join(' ');
+  const onclick = muzeTipovat ? `onclick="otevriTip('${z.id}')"` : '';
+  const formular = muzeTipovat ? `
+    <div class="zk-form" id="f-${z.id}" style="display:none" onclick="event.stopPropagation()">
+      <div class="tip-inputy">
+        <input type="number" min="0" max="30" id="d-${z.id}" value="${tip ? tip.domaci : ''}">
+        <span>:</span>
+        <input type="number" min="0" max="30" id="h-${z.id}" value="${tip ? tip.hoste : ''}">
+      </div>
+      <div style="text-align:center;margin-top:8px"><button class="btn" onclick="ulozTip('${z.id}')">${tip ? 'Změnit tip' : 'Uložit tip'}</button></div>
+      <div class="zprava" id="z-${z.id}" style="text-align:center;margin-top:6px"></div>
+    </div>` : '';
+
+  return `<div class="${klas}" id="k-${z.id}" ${onclick}>
+    <div class="zk-tymy"><span class="zk-tym">${cEsc(z.domaci)}</span><span class="zk-skore">${skore}</span><span class="zk-tym">${cEsc(z.hoste)}</span></div>
+    <div class="zk-cas">${cEsc(cDatum(z.datum))}</div>
+    <div class="zk-info">${info}</div>
+    ${formular}
+  </div>`;
+}
+
+function otevriTip(id) {
+  document.querySelectorAll('.zk-form').forEach(f => f.style.display = 'none');
+  const f = document.getElementById('f-' + id);
+  if (f) f.style.display = 'block';
+}
+
+async function ulozTip(id) {
+  const dom = document.getElementById('d-' + id).value;
+  const hos = document.getElementById('h-' + id).value;
+  const zprava = document.getElementById('z-' + id);
+  const zapas = posledni.zapasy.find(z => z.id === String(id));
+  const j = await cPost({
+    akce: 'tip',
+    zapas_id: id,
+    domaci: dom,
+    hoste: hos,
+  });
+  zprava.className = 'zprava ' + (j.ok ? 'ok' : 'bad');
+  zprava.textContent = j.ok ? 'Tip je uložený.' : (j.chyba || 'Něco se pokazilo.');
   if (j.ok) nacti();
 }
 
@@ -138,16 +161,6 @@ function vykresliTabulku(radky) {
       <td class="num"><b>${r.body}</b></td></tr>`).join('')}</tbody></table>`;
 }
 
-function vykresliKolo(zapasy) {
-  const box = document.getElementById('kolo');
-  if (!zapasy || !zapasy.length) { box.innerHTML = '<div class="prazdno">Žádné zápasy kola.</div>'; return; }
-  box.innerHTML = zapasy.map(z => `
-    <div class="polozka">
-      <span><b>${cEsc(z.domaci)} – ${cEsc(z.hoste)}</b><br><small>${cEsc(cDatum(z.datum))}</small></span>
-      <b>${z.skore ? z.skore.domaci + ':' + z.skore.hoste : '–'}</b>
-    </div>`).join('');
-}
-
 async function nactiZebricek() {
   const box = document.getElementById('zebricek');
   const j = await cGet('zebricek');
@@ -160,8 +173,8 @@ async function nactiZebricek() {
     </tbody></table>`;
 }
 
-nacti();
 cUkazAdmina();
+nacti();
 </script>
 </body>
 </html>
