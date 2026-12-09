@@ -1131,3 +1131,17 @@ body > .wrap { position: relative; z-index: 1; }
 .pravy-panel table.tabulka td.t { font-size: 1.08em; font-weight: 700; }
 .mr-name { font-size: 1.12em; font-weight: 800; }
 .mr-name .klub-znak { width: 28px; height: 28px; margin-right: 6px; font-size: .7rem; }
+
+/* ===== v7: zápasy ve 2 sloupcích, názvy bez useknutí, pravý panel zarovnaný doprava ===== */
+@media (min-width: 1000px) {
+  body .wrap { max-width: 100% !important; justify-content: stretch; }
+  body .wrap > .pravy-panel { justify-self: end; width: 100%; }
+}
+.zapasy-mrizka { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+.mr-name { font-size: 1em !important; font-weight: 800; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.15; }
+.mr-name .klub-znak { width: 24px !important; height: 24px !important; font-size: .62rem !important; margin-right: 5px !important; }
+.pravy-panel table.tabulka td.t { font-size: 1em !important; }
+.pravy-panel table.tabulka .klub-znak { width: 30px !important; height: 30px !important; margin-right: 8px !important; }
+@media (max-width: 640px) {
+  .zapasy-mrizka { grid-template-columns: 1fr !important; }
+}
