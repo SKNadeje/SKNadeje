@@ -40,8 +40,10 @@ body{min-height:100vh;color:var(--text);font-family:'Inter',system-ui,sans-serif
 .nav a:hover{border-color:var(--accent);color:var(--accent)}
 
 /* velké vlajky pořadatelů v hero panelu (jako u MS) */
-.hosti{display:flex;justify-content:center;gap:14px;margin:14px 0 0}
-.hosti img{height:44px;width:auto;border-radius:4px;border:1px solid rgba(212,175,55,.3);box-shadow:0 4px 12px rgba(0,0,0,.5);display:block}
+.hosti{grid-column:1/-1;display:flex;justify-content:center;align-items:flex-start;gap:28px;margin:4px 0 0;flex-wrap:wrap}
+.hosti figure{margin:0;text-align:center}
+.hosti figcaption{margin-top:6px;font-size:.66rem;letter-spacing:2px;text-transform:uppercase;color:rgba(212,175,55,.65);font-weight:700}
+.hosti img{height:58px;width:auto;border-radius:6px;border:1px solid rgba(212,175,55,.35);box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 14px rgba(212,175,55,.12);display:block}
 
 @keyframes mavat{0%{transform:skewX(0) scaleX(1)}15%{transform:skewX(-2.5deg) scaleX(.97)}35%{transform:skewX(2deg) scaleX(1.02)}55%{transform:skewX(-1.5deg) scaleX(.98)}75%{transform:skewX(1.5deg) scaleX(1.01)}100%{transform:skewX(0) scaleX(1)}}
 
@@ -183,7 +185,10 @@ body.turnaj #blokTurnaj{display:block}
     </div>
   </header>
 
-  <div class="hosti"><img src="https://flagcdn.com/w320/gb.png" alt="Velká Británie"><img src="https://flagcdn.com/w320/ie.png" alt="Irsko"></div>
+  <div class="hosti">
+    <figure><img src="https://flagcdn.com/w320/gb.png" alt="Velká Británie"><figcaption>Velká Británie</figcaption></figure>
+    <figure><img src="https://flagcdn.com/w320/ie.png" alt="Irsko"><figcaption>Irsko</figcaption></figure>
+  </div>
 
   <aside class="levy">
     <section class="blok" id="blokZive">
