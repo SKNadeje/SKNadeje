@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EURO 2028 · Kvíz · Naděje</title>
+<link rel="icon" href="../../logo-nadeje.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kviz.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>EURO 2028 · Kvíz</h1>
+    <nav class="nav">
+      <a href="../index.html">⚽ Přehled</a>
+      <a href="profil.html">👤 Profil</a>
+      <a href="../../hub.html">🏠 Hub</a>
+    </nav>
+  </div>
+
+  <div class="grid">
+    <section class="blok">
+      <h2>🧩 Hádej</h2>
+      <div class="obsah" id="kviz"><div class="muted">Načítám kvíz…</div></div>
+    </section>
+
+    <section class="blok">
+      <h2>🏆 Žebříček</h2>
+      <div class="obsah">
+        <div class="muted" style="margin-bottom:12px">Počítá se počet uhodnutých kvízů.</div>
+        <div id="zebricek"><div class="muted">Načítám…</div></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="kviz-common.js"></script>
+<script>
+let aktualni = null;
+let posledniKlik = null;
+
+function nactiZebricek() {
+  eGet('zebricek').then(j => {
+    const box = document.getElementById('zebricek');
+    if (!j.ok) { box.innerHTML = '<div class="muted">Žebříček se nepodařilo načíst.</div>'; return; }
+    if (!j.zebricek.length) { box.innerHTML = '<div class="muted">Zatím nikdo nic neuhodl. Buď první!</div>'; return; }
+    const medaile = ['🥇', '🥈', '🥉'];
+    box.innerHTML = `<table>
+      <thead><tr><th>#</th><th>Hráč</th><th class="num">Uhodnuto</th></tr></thead>
+      <tbody>${j.zebricek.map((r, i) => `
+        <tr class="${r.ja ? 'ja' : ''}">
+          <td>${medaile[i] || (i + 1) + '.'}</td>
+          <td>${eEsc(r.jmeno)}${r.ja ? ' (ty)' : ''}</td>
+          <td class="num"><b>${r.uhodnuto}</b></td>
+        </tr>`).join('')}
+      </tbody></table>`;
+  });
+}
+
+function nactiDalsi() {
+  document.getElementById('kviz').innerHTML = '<div class="muted">Načítám kvíz…</div>';
+  eGet('dalsi').then(j => {
+    if (!j.ok) { document.getElementById('kviz').innerHTML = '<div class="muted">Kvíz se nepodařilo načíst.</div>'; return; }
+    if (j.hotovo) {
+      document.getElementById('kviz').innerHTML = '<div class="kviz-nadpis">🎉 Vyřešili jsme všechno</div><div class="muted">Nové kvízy se přidávají průběžně.</div>';
+      return;
+    }
+    aktualni = j.kviz;
+    posledniKlik = null;
+    vykresli(j.kviz, j.prihlasen);
+  });
+}
+
+function vykresli(k, prihlasen) {
+  const box = document.getElementById('kviz');
+  const vyreseno = k.stav !== null;
+  let hra = '';
+
+  if (k.typ === 'foto') {
+    const plochy = Math.max(0, 16 - (k.odkrytePlochy || 1));
+    hra = `<div class="foto-wrap"><img src="${eEsc(k.obrazek)}" alt="">
+      ${vyreseno ? '' : `<div class="dlazdice">${Array.from({ length: 16 }, (_, i) => i < 16 - plochy ? '' : '<div class="dl"></div>').join('')}</div>`}
+    </div>`;
+  } else if (k.typ === 'mapa') {
+    hra = `<div class="mapa-wrap" id="mapaWrap">
+      <img src="${eEsc(k.obrazek)}" alt="" id="mapaImg">
+      ${posledniKlik ? `<span class="znacka" style="left:${posledniKlik.x}%;top:${posledniKlik.y}%"></span>` : ''}
+      ${vyreseno && k.mapa ? `<span class="znacka" style="left:${k.mapa.x}%;top:${k.mapa.y}%;background:#22c55e"></span>` : ''}
+    </div>`;
+  } else if (k.typ === 'logo') {
+    hra = `<img class="obrazek" src="${eEsc(vyreseno && k.obrazek ? k.obrazek : k.zakryty)}" alt="">`;
+  } else if (k.typ === 'sibenice') {
+    hra = `<div class="maska">${eEsc(k.maska)}</div>`;
+  }
+
+  const napovedy = (k.napovedy && k.napovedy.length)
+    ? `<ul class="napovedy">${k.napovedy.map(n => `<li>${eEsc(n)}</li>`).join('')}</ul>` : '';
+
+  let ovladani = '';
+  if (!prihlasen) {
+    ovladani = `<div class="radek"><a class="btn" href="profil.html" style="text-decoration:none">Přihlas se a hádej</a></div>`;
+  } else if (vyreseno) {
+    const uhodl = k.stav === 'uhodl';
+    ovladani = `<div class="vysledek ${uhodl ? '' : 'vzdal'}">${uhodl ? '✅ Uhodl jsi!' : '🏳️ Vzdal jsi to.'} Odpověď: <b>${eEsc(k.odpoved)}</b></div>
+      <div class="radek"><button class="btn" onclick="nactiDalsi()">Další kvíz →</button></div>`;
+  } else {
+    const vstup = k.typ === 'mapa'
+      ? `<div class="muted" style="margin-top:12px">Klikni na obrázek, kam podle tebe patří.</div>`
+      : `<div class="radek"><input id="odpoved" type="text" placeholder="Tvůj tip" autocomplete="off"
+           onkeydown="if(event.key==='Enter')hadej()"><button class="btn" onclick="hadej()">Hádat</button></div>`;
+    ovladani = `${vstup}
+      <div class="zprava" id="zprava"></div>
+      <div class="radek"><button class="btn druhy" onclick="vzdat()">Nevím, nechám se podat</button></div>`;
+  }
+
+  box.innerHTML = `
+    <div class="stitek">${{foto:'Foto',mapa:'Mapa',logo:'Logo',sibenice:'Šibenice'}[k.typ] || ''}</div>
+    <div class="kviz-nadpis">${eEsc(k.nadpis)}</div>
+    ${hra}
+    ${napovedy}
+    ${ovladani}`;
+
+  if (k.typ === 'mapa' && !vyreseno && prihlasen) {
+    document.getElementById('mapaWrap').addEventListener('click', klikMapa);
+  }
+}
+
+function klikMapa(e) {
+  const r = e.currentTarget.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * 100;
+  const y = (e.clientY - r.top) / r.height * 100;
+  posledniKlik = { x, y };
+  tipMapa(x, y);
+}
+
+async function tipMapa(x, y) {
+  const j = await ePost({ akce: 'tip', kviz_id: aktualni.id, x, y });
+  zobrazZpravu(j);
+}
+
+async function hadej() {
+  const vstup = document.getElementById('odpoved');
+  const text = vstup ? vstup.value.trim() : '';
+  if (!text) return;
+  const j = await ePost({ akce: 'tip', kviz_id: aktualni.id, text });
+  zobrazZpravu(j);
+}
+
+function zobrazZpravu(j) {
+  if (!j.ok) {
+    const z = document.getElementById('zprava');
+    if (z) { z.className = 'zprava bad'; z.textContent = j.chyba || 'Něco se pokazilo.'; }
+    return;
+  }
+  aktualni = j.kviz;
+  vykresli(j.kviz, true);
+  if (j.kviz.stav === null) {
+    const z = document.getElementById('zprava');
+    if (z) { z.className = 'zprava ' + (j.spravne ? 'ok' : 'bad'); z.textContent = j.zprava || ''; }
+  }
+  nactiZebricek();
+}
+
+async function vzdat() {
+  if (!aktualni) return;
+  const j = await ePost({ akce: 'vzdat', kviz_id: aktualni.id });
+  if (!j.ok) { const z = document.getElementById('zprava'); if (z) z.textContent = j.chyba; return; }
+  aktualni = j.kviz;
+  vykresli(j.kviz, true);
+  nactiZebricek();
+}
+
+nactiDalsi();
+nactiZebricek();
+</script>
+</body>
+</html>

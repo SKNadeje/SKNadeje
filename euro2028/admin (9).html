@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EURO 2028 · Admin kvízů · Naděje</title>
+<link rel="icon" href="../../logo-nadeje.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kviz.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>EURO 2028 · Admin kvízů</h1>
+    <nav class="nav">
+      <a href="kviz.html">🧩 Kvíz</a>
+      <a href="profil.html">👤 Profil</a>
+      <a href="../../hub.html">🏠 Hub</a>
+    </nav>
+  </div>
+
+  <div class="blok" id="stavAdmin"><div class="obsah muted">Ověřuji přístup…</div></div>
+
+  <div class="grid" id="adminObsah" style="display:none">
+    <section class="blok">
+      <h2 id="formNadpis">➕ Nový kvíz</h2>
+      <div class="obsah">
+        <input type="hidden" id="kvizId">
+
+        <div class="dvojice">
+          <div>
+            <label for="typ">Typ kvízu</label>
+            <select id="typ" onchange="prepniTyp()">
+              <option value="foto">Hádání podle fotky</option>
+              <option value="mapa">Najdi místo na mapě</option>
+              <option value="logo">Logo (odhalování)</option>
+              <option value="sibenice">Šibenice (text)</option>
+            </select>
+          </div>
+          <div>
+            <label for="poradi">Pořadí</label>
+            <input type="number" id="poradi" value="0">
+          </div>
+        </div>
+
+        <label for="nadpis">Nadpis (co hráč uvidí)</label>
+        <input type="text" id="nadpis" placeholder="např. Kde se hraje finále?">
+
+        <label for="odpoved">Správná odpověď</label>
+        <input type="text" id="odpoved" placeholder="např. Wembley">
+
+        <div id="obrazekBlok">
+          <label for="obrazekSoubor">Obrázek (nahraje se do úložiště)</label>
+          <input type="file" id="obrazekSoubor" accept="image/*" onchange="nahrajObrazek('obrazek')">
+          <input type="text" id="obrazek" placeholder="nebo vlož URL obrázku" style="margin-top:8px">
+        </div>
+
+        <div id="zakrytyBlok" style="display:none">
+          <label for="zakrytySoubor">Zakryté logo (nahraje se do úložiště)</label>
+          <input type="file" id="zakrytySoubor" accept="image/*" onchange="nahrajObrazek('zakryty')">
+          <input type="text" id="zakryty" placeholder="nebo vlož URL zakryté verze" style="margin-top:8px">
+        </div>
+
+        <div id="mapaBlok" style="display:none">
+          <div class="muted" style="margin-top:12px">Klikni na náhled obrázku, kde správné místo je.</div>
+          <div class="mapa-wrap" id="mapaNahled" style="margin-top:8px"><img id="mapaImg" alt=""></div>
+          <div class="dvojice" style="margin-top:10px">
+            <div><label for="mapaX">X (%)</label><input type="number" step="0.01" id="mapaX"></div>
+            <div><label for="mapaY">Y (%)</label><input type="number" step="0.01" id="mapaY"></div>
+          </div>
+          <label for="mapaTol">Tolerance (%)</label>
+          <input type="number" step="0.1" id="mapaTol" value="4">
+        </div>
+
+        <label for="napovedy">Nápovědy (jedna na řádek, odemykají se s pokusy)</label>
+        <textarea id="napovedy" placeholder="Hrálo se v Londýně&#10;Stadion má 90 000 míst"></textarea>
+
+        <label style="display:flex; gap:8px; align-items:center; margin-top:14px">
+          <input type="checkbox" id="aktivni" checked style="width:auto"> Aktivní (hráči ho vidí)
+        </label>
+
+        <div class="radek" style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap">
+          <button class="btn" onclick="uloz()">Uložit kvíz</button>
+          <button class="btn druhy" onclick="vyprazdni()">Nový kvíz</button>
+        </div>
+        <div class="stav-msg" id="stavUlozeni"></div>
+      </div>
+    </section>
+
+    <section class="blok">
+      <h2>📋 Kvízy</h2>
+      <div class="obsah"><div class="seznam-admin" id="seznam"></div></div>
+    </section>
+  </div>
+</div>
+
+<script src="kviz-common.js"></script>
+<script>
+let kvizy = [];
+
+async function zacni() {
+  const { data } = await sb.auth.getSession();
+  const stav = document.getElementById('stavAdmin');
+  if (!data.session) {
+    stav.innerHTML = '<div class="obsah">Nejdřív se <a href="profil.html" style="color:var(--accent)">přihlas</a> svým účtem.</div>';
+    return;
+  }
+  const j = await eGet('admin_seznam');
+  if (!j.ok) {
+    stav.innerHTML = `<div class="obsah">${eEsc(j.chyba || 'Nemáš přístup.')}</div>`;
+    return;
+  }
+  stav.style.display = 'none';
+  document.getElementById('adminObsah').style.display = 'grid';
+  kvizy = j.kvizy;
+  vykresliSeznam();
+  prepniTyp();
+}
+
+function prepniTyp() {
+  const typ = document.getElementById('typ').value;
+  document.getElementById('zakrytyBlok').style.display = typ === 'logo' ? 'block' : 'none';
+  document.getElementById('obrazekBlok').style.display = typ === 'sibenice' ? 'none' : 'block';
+  document.getElementById('mapaBlok').style.display = typ === 'mapa' ? 'block' : 'none';
+  if (typ === 'mapa') {
+    document.getElementById('mapaImg').src = document.getElementById('obrazek').value;
+  }
+}
+
+async function nahrajObrazek(pole) {
+  const vstup = document.getElementById(pole + 'Soubor');
+  const soubor = vstup.files[0];
+  if (!soubor) return;
+  const stav = document.getElementById('stavUlozeni');
+  stav.textContent = 'Nahrávám obrázek…';
+  const cesta = Date.now() + '_' + soubor.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const { error } = await sb.storage.from('euro-kviz').upload(cesta, soubor, { upsert: true });
+  if (error) { stav.textContent = 'Nahrání se nepovedlo: ' + error.message; return; }
+  const url = sb.storage.from('euro-kviz').getPublicUrl(cesta).data.publicUrl;
+  document.getElementById(pole).value = url;
+  if (pole === 'obrazek') {
+    document.getElementById('mapaImg').src = url;
+  }
+  stav.textContent = 'Obrázek nahrán.';
+}
+
+// Klik na náhled mapy nastaví souřadnice (v %)
+document.getElementById('mapaNahled').addEventListener('click', e => {
+  const img = document.getElementById('mapaImg');
+  const r = img.getBoundingClientRect();
+  document.getElementById('mapaX').value = ((e.clientX - r.left) / r.width * 100).toFixed(2);
+  document.getElementById('mapaY').value = ((e.clientY - r.top) / r.height * 100).toFixed(2);
+});
+
+function vyprazdni() {
+  document.getElementById('formNadpis').textContent = '➕ Nový kvíz';
+  ['kvizId', 'nadpis', 'odpoved', 'obrazek', 'zakryty', 'napovedy', 'mapaX', 'mapaY'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('poradi').value = 0;
+  document.getElementById('mapaTol').value = 4;
+  document.getElementById('aktivni').checked = true;
+  document.getElementById('typ').value = 'foto';
+  document.getElementById('mapaImg').src = '';
+  document.getElementById('stavUlozeni').textContent = '';
+  prepniTyp();
+}
+
+function naformular(k) {
+  document.getElementById('formNadpis').textContent = '✏️ Úprava kvízu #' + k.id;
+  document.getElementById('kvizId').value = k.id;
+  document.getElementById('typ').value = k.typ;
+  document.getElementById('poradi').value = k.poradi;
+  document.getElementById('nadpis').value = k.nadpis;
+  document.getElementById('odpoved').value = k.odpoved;
+  document.getElementById('obrazek').value = k.obrazek || '';
+  document.getElementById('zakryty').value = k.zakryty || '';
+  document.getElementById('napovedy').value = (k.napovedy || []).join('\n');
+  document.getElementById('mapaX').value = k.mapa_x ?? '';
+  document.getElementById('mapaY').value = k.mapa_y ?? '';
+  document.getElementById('mapaTol').value = k.mapa_tol ?? 4;
+  document.getElementById('aktivni').checked = k.aktivni;
+  document.getElementById('mapaImg').src = k.obrazek || '';
+  prepniTyp();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function uloz() {
+  const stav = document.getElementById('stavUlozeni');
+  const id = document.getElementById('kvizId').value;
+  const kviz = {
+    id: id ? Number(id) : undefined,
+    typ: document.getElementById('typ').value,
+    poradi: document.getElementById('poradi').value,
+    nadpis: document.getElementById('nadpis').value,
+    odpoved: document.getElementById('odpoved').value,
+    obrazek: document.getElementById('obrazek').value,
+    zakryty: document.getElementById('zakryty').value,
+    mapa_x: document.getElementById('mapaX').value,
+    mapa_y: document.getElementById('mapaY').value,
+    mapa_tol: document.getElementById('mapaTol').value,
+    napovedy: document.getElementById('napovedy').value.split('\n').map(s => s.trim()).filter(Boolean),
+    aktivni: document.getElementById('aktivni').checked,
+  };
+  const j = await ePost({ akce: 'admin_uloz', kviz });
+  if (!j.ok) { stav.textContent = j.chyba; return; }
+  stav.textContent = 'Uloženo.';
+  const jiz = await eGet('admin_seznam');
+  if (jiz.ok) { kvizy = jiz.kvizy; vykresliSeznam(); }
+  vyprazdni();
+  stav.textContent = 'Uloženo.';
+}
+
+async function smaz(id) {
+  if (!confirm('Opravdu smazat tento kvíz včetně všech pokusů?')) return;
+  const j = await ePost({ akce: 'admin_smaz', id });
+  if (!j.ok) { alert(j.chyba); return; }
+  const jiz = await eGet('admin_seznam');
+  if (jiz.ok) { kvizy = jiz.kvizy; vykresliSeznam(); }
+}
+
+function vykresliSeznam() {
+  const box = document.getElementById('seznam');
+  if (!kvizy.length) { box.innerHTML = '<div class="muted">Zatím žádné kvízy.</div>'; return; }
+  box.innerHTML = kvizy.map(k => `
+    <div class="polozka">
+      <div>
+        <b>#${k.id} ${eEsc(k.nadpis)}</b><br>
+        <small>${eEsc(k.typ)} · pořadí ${k.poradi} · ${k.aktivni ? 'aktivní' : 'skrytý'}</small>
+      </div>
+      <div class="akce">
+        <button class="btn druhy" onclick='naformularId(${k.id})'>Upravit</button>
+        <button class="btn druhy" onclick="smaz(${k.id})">Smazat</button>
+      </div>
+    </div>`).join('');
+}
+
+function naformularId(id) {
+  const k = kvizy.find(x => x.id === id);
+  if (k) naformular(k);
+}
+
+zacni();
+</script>
+</body>
+</html>

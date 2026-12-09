@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EURO 2028 · Profil · Naděje</title>
+<link rel="icon" href="../../logo-nadeje.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kviz.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>EURO 2028 · Profil</h1>
+    <nav class="nav">
+      <a href="kviz.html">🧩 Kvíz</a>
+      <a href="../index.html">⚽ Přehled</a>
+      <a href="../../hub.html">🏠 Hub</a>
+    </nav>
+  </div>
+
+  <!-- PŘIHLÁŠENÍ -->
+  <section class="blok" id="blokPrihlaseni" style="display:none; max-width:460px; margin:0 auto">
+    <h2>🔐 Přihlášení</h2>
+    <div class="obsah">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" autocomplete="email">
+      <label for="heslo">Heslo</label>
+      <input type="password" id="heslo" autocomplete="current-password">
+      <div class="radek" style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap">
+        <button class="btn" onclick="prihlas()">Přihlásit</button>
+        <button class="btn druhy" onclick="registruj()">Registrovat</button>
+      </div>
+      <div class="stav-msg" id="prihlasStav"></div>
+    </div>
+  </section>
+
+  <!-- PROFIL -->
+  <div class="grid" id="blokProfil" style="display:none">
+    <section class="blok">
+      <h2>👤 Tvůj profil</h2>
+      <div class="obsah">
+        <label for="jmeno">Přezdívka do žebříčku (2–20 znaků)</label>
+        <div class="dvojice" style="grid-template-columns:1fr auto">
+          <input type="text" id="jmeno" maxlength="20">
+          <button class="btn" onclick="ulozJmeno()">Uložit</button>
+        </div>
+        <div class="stav-msg" id="jmenoStav"></div>
+
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px" id="statistiky"></div>
+        <div style="margin-top:16px" id="odznaky"></div>
+        <div class="radek" style="margin-top:20px"><button class="btn druhy" onclick="odhlas()">Odhlásit se</button></div>
+      </div>
+    </section>
+
+    <section class="blok">
+      <h2>📜 Historie kvízů</h2>
+      <div class="obsah" id="historie"><div class="muted">Načítám…</div></div>
+    </section>
+  </div>
+</div>
+
+<script src="kviz-common.js"></script>
+<script>
+async function zacni() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) {
+    document.getElementById('blokPrihlaseni').style.display = 'block';
+    return;
+  }
+  document.getElementById('blokProfil').style.display = 'grid';
+  nactiProfil();
+  nactiHistorii();
+}
+
+async function prihlas() {
+  const stav = document.getElementById('prihlasStav');
+  const { error } = await sb.auth.signInWithPassword({
+    email: document.getElementById('email').value.trim(),
+    password: document.getElementById('heslo').value,
+  });
+  if (error) { stav.textContent = 'Přihlášení se nepovedlo: ' + error.message; return; }
+  location.reload();
+}
+
+async function registruj() {
+  const stav = document.getElementById('prihlasStav');
+  const { error } = await sb.auth.signUp({
+    email: document.getElementById('email').value.trim(),
+    password: document.getElementById('heslo').value,
+  });
+  stav.textContent = error ? 'Registrace se nepovedla: ' + error.message
+    : 'Účet je vytvořen. Pokud je potřeba, potvrď e-mail a pak se přihlas.';
+}
+
+async function odhlas() {
+  await sb.auth.signOut();
+  location.reload();
+}
+
+async function nactiProfil() {
+  const j = await eGet('profil');
+  if (!j.ok) { document.getElementById('statistiky').innerHTML = `<div class="muted">${eEsc(j.chyba)}</div>`; return; }
+  document.getElementById('jmeno').value = j.jmeno || '';
+  document.getElementById('statistiky').innerHTML = `
+    <div class="polozka" style="flex-direction:column; text-align:center"><b style="font-size:1.6rem">${j.uhodnuto}</b><small>uhodnuto</small></div>
+    <div class="polozka" style="flex-direction:column; text-align:center"><b style="font-size:1.6rem">${j.vzdano}</b><small>vzdáno</small></div>
+    <div class="polozka" style="flex-direction:column; text-align:center"><b style="font-size:1.6rem">${j.celkem}</b><small>kvízů celkem</small></div>`;
+  document.getElementById('odznaky').innerHTML = j.odznaky.length
+    ? j.odznaky.map(o => `<span class="stitek">${eEsc(o)}</span>`).join('')
+    : '<div class="muted">Odznaky získáš prvním uhodnutým kvízem.</div>';
+}
+
+async function ulozJmeno() {
+  const stav = document.getElementById('jmenoStav');
+  const jmeno = document.getElementById('jmeno').value.trim();
+  const j = await ePost({ akce: 'jmeno', jmeno });
+  stav.textContent = j.ok ? 'Uloženo. Přezdívka se objeví v žebříčku.' : (j.chyba || 'Uložení se nepovedlo.');
+}
+
+async function nactiHistorii() {
+  const j = await eGet('prehled');
+  const box = document.getElementById('historie');
+  if (!j.ok) { box.innerHTML = '<div class="muted">Historii se nepodařilo načíst.</div>'; return; }
+  const ikona = { uhodl: '✅', vzdal: '🏳️' };
+  box.innerHTML = j.kvizy.length
+    ? `<div class="seznam-admin">${j.kvizy.map(k => `
+        <div class="polozka"><span>${eEsc(k.nadpis)} <small>· ${eEsc(k.typ)}</small></span><b>${ikona[k.stav] || '–'}</b></div>`).join('')}
+      </div>`
+    : '<div class="muted">Zatím tu nejsou žádné kvízy.</div>';
+}
+
+zacni();
+</script>
+</body>
+</html>
