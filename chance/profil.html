@@ -9,18 +9,94 @@
 <link rel="stylesheet" href="chance.css">
 <link rel="stylesheet" href="cl-layout.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+  /* Profil podle vzoru CL (barvy Chance: limetka + tmavě modrá) */
+  .pf-wrap { max-width: 1100px; margin: 0 auto; padding: 18px 16px 48px; }
+  .pf-wrap .nav { margin-bottom: 18px; }
+  .pf-hero {
+    position: relative; overflow: hidden; text-align: center;
+    background: linear-gradient(135deg, rgba(155,224,42,.12), rgba(47,99,192,.25) 60%, rgba(15,45,99,.6));
+    border: 1px solid rgba(155,224,42,.45); border-radius: 26px; padding: 26px 20px; margin-bottom: 18px;
+  }
+  .pf-hero::before { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(155,224,42,.2); border-radius: 20px; pointer-events: none; }
+  .pf-avatar { font-size: 3.2em; line-height: 1; margin-bottom: 4px; }
+  .pf-jmeno { font-size: 2em; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: #9be02a; text-shadow: 0 0 18px rgba(155,224,42,.35); word-break: break-word; }
+  .pf-titul { color: #ffffff; font-weight: 800; letter-spacing: 3px; font-size: .78em; text-transform: uppercase; margin-top: 8px; }
+  .pf-hlaska { font-style: italic; opacity: .6; font-size: .92em; margin: 14px 0 18px; }
+  .pf-stats { display: flex; gap: 10px; }
+  .pf-stat { flex: 1; background: rgba(15,45,99,.6); border: 1px solid rgba(155,224,42,.25); border-radius: 16px; padding: 14px 6px; }
+  .pf-stat .v { font-size: 1.5em; font-weight: 900; color: #9be02a; }
+  .pf-stat .l { font-size: .58em; letter-spacing: 1.5px; text-transform: uppercase; opacity: .6; margin-top: 4px; }
+  .pf-share { margin-top: 16px; background: linear-gradient(120deg, #9be02a, #6fb51a); color: #0f2d63; border: none; padding: 12px 28px; border-radius: 100px; font-weight: 800; font-size: .9em; cursor: pointer; font-family: inherit; box-shadow: 0 4px 16px rgba(155,224,42,.3); }
+  .pf-share:hover { transform: translateY(-1px); }
+  .pf-ribbon { display: inline-block; margin-top: 8px; background: linear-gradient(135deg, #c8f56b, #9be02a); color: #0f2d63; font-weight: 900; font-size: .8em; letter-spacing: 1px; padding: 5px 14px; border-radius: 100px; }
+
+  .pf-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 900px) { .pf-grid { grid-template-columns: 1fr 1fr; } .pf-full { grid-column: 1 / -1; } }
+  .pf-blok { background: rgba(26,64,128,.5); border: 1px solid rgba(155,224,42,.22); border-radius: 22px; padding: 18px; }
+  .pf-blok h2 { font-size: .78em; letter-spacing: 3px; text-transform: uppercase; color: #9be02a; margin: 0 0 14px; display: flex; justify-content: space-between; align-items: center; }
+  .pf-blok h2 .sm { font-size: .8em; opacity: .6; letter-spacing: 0; text-transform: none; font-weight: 600; cursor: pointer; }
+  .pf-muted { text-align: center; opacity: .5; padding: 14px 0; font-size: .88em; }
+
+  .pf-forma { display: flex; gap: 9px; }
+  .pf-f { flex: 1; aspect-ratio: 1; max-width: 76px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 1.4em; border: 1px solid; }
+  .pf-f small { font-size: .42em; opacity: .75; font-weight: 700; }
+  .pf-f.ok { background: rgba(155,224,42,.14); border-color: rgba(155,224,42,.6); }
+  .pf-f.part { background: rgba(47,99,192,.2); border-color: rgba(120,160,255,.55); }
+  .pf-f.fail { background: rgba(231,76,60,.08); border-color: rgba(231,76,60,.4); }
+
+  .pf-usp { margin-bottom: 14px; }
+  .pf-usp .lbl { display: flex; justify-content: space-between; font-size: .95em; font-weight: 700; margin-bottom: 7px; }
+  .pf-usp .lbl b { color: #9be02a; font-family: monospace; }
+  .pf-usp .bar { height: 9px; border-radius: 100px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .pf-usp .fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, #9be02a, #6fb51a); transition: width .6s ease; }
+
+  .pf-fk { display: flex; align-items: center; gap: 10px; padding: 6px 2px; }
+  .pf-fk .n { width: 74px; font-size: .8em; font-weight: 700; flex-shrink: 0; }
+  .pf-fk .bar { flex: 1; height: 8px; background: rgba(255,255,255,.08); border-radius: 100px; overflow: hidden; }
+  .pf-fk .bar i { display: block; height: 100%; border-radius: 100px; background: #9be02a; }
+  .pf-fk .p { width: 56px; text-align: right; font-weight: 900; font-size: .85em; flex-shrink: 0; }
+
+  .pf-poz { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pf-p { background: rgba(15,45,99,.6); border: 1px solid rgba(155,224,42,.2); border-radius: 16px; padding: 14px; display: flex; gap: 12px; align-items: center; }
+  .pf-p .rank { font-size: 1.7em; font-weight: 900; color: #9be02a; }
+  .pf-p .n { font-size: .6em; letter-spacing: 1.5px; text-transform: uppercase; opacity: .55; line-height: 1.4; }
+  .pf-p .h { font-weight: 900; font-size: .95em; margin-top: 3px; }
+
+  .pf-odz { display: none; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .pf-odz.otevreny { display: grid; }
+  .pf-o { background: rgba(15,45,99,.5); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 12px; text-align: center; opacity: .35; }
+  .pf-o.on { opacity: 1; background: rgba(155,224,42,.12); border-color: rgba(155,224,42,.55); box-shadow: 0 0 12px rgba(155,224,42,.15); }
+  .pf-o .ic { font-size: 1.6em; }
+  .pf-o .l { font-size: .66em; font-weight: 800; margin-top: 5px; }
+  .pf-o.on .l { color: #9be02a; }
+  .pf-o .p { font-size: .56em; opacity: .65; margin-top: 3px; line-height: 1.4; }
+
+  .pf-kolo { margin-bottom: 10px; border: 1px solid rgba(155,224,42,.2); border-radius: 12px; overflow: hidden; }
+  .pf-kolo-hl { display: flex; justify-content: space-between; align-items: center; padding: 10px 13px; background: rgba(155,224,42,.08); cursor: pointer; font-weight: 800; user-select: none; }
+  .pf-kolo-hl span:last-child { opacity: .55; font-weight: 400; font-size: .85em; }
+  .pf-kolo-obsah { padding: 6px; }
+  .pf-kolo.sbaleno .pf-kolo-obsah { display: none; }
+  .pf-h { display: flex; align-items: flex-start; gap: 12px; padding: 11px 4px; border-bottom: 1px solid rgba(155,224,42,.1); }
+  .pf-h.klik { cursor: pointer; }
+  .pf-h .ik { font-size: 1.3em; }
+  .pf-h .telo { flex: 1; min-width: 0; }
+  .pf-h .t { font-weight: 800; font-size: .92em; }
+  .pf-h .s { font-size: .72em; opacity: .6; margin-top: 2px; }
+  .pf-h .b { font-weight: 900; color: #9be02a; white-space: nowrap; }
+  .pf-rozpad { display: none; margin: 8px 0 2px; padding: 9px 11px; background: rgba(155,224,42,.06); border: 1px solid rgba(155,224,42,.2); border-radius: 10px; }
+  .pf-rozpad.open { display: block; }
+  .pf-rr { display: flex; justify-content: space-between; font-size: .74em; padding: 3px 0; }
+  .pf-rr b.ok { color: #9be02a; }
+  .pf-rr b.no { opacity: .4; font-weight: 600; }
+  .pf-rr.celkem { margin-top: 5px; padding-top: 6px; border-top: 1px solid rgba(155,224,42,.2); font-size: .82em; }
+</style>
 </head>
 <body>
-<div class="wrap">
-
-  <aside class="levy-panel">
-    <h1>Chance liga</h1>
-    <div class="sekce on">
-      <div class="obsah" id="statistiky"></div>
-    </div>
-  </aside>
+<div class="pf-wrap">
 
   <a class="zpet" href="welcome.html">← Welcome stránka</a>
+  <h1 style="text-align:center;margin:6px 0 14px">Chance liga</h1>
 
   <div class="nav">
     <a href="index.html" style="text-decoration:none;"><button>⚽ Tipovačka</button></a>
@@ -30,45 +106,80 @@
     <a href="../hub.html" style="text-decoration:none;"><button>🏠 Hub</button></a>
   </div>
 
-  <div class="sekce on" id="blokPrihlaseni" style="display:none;max-width:460px;margin:0 auto">
-    <h2 style="font-size:1rem">🔐 Přihlášení</h2>
-    <div class="obsah">
-      <label for="email">E-mail</label>
-      <input type="email" id="email" autocomplete="email" style="width:100%;margin-bottom:10px">
-      <label for="heslo">Heslo</label>
-      <input type="password" id="heslo" autocomplete="current-password" style="width:100%;margin-bottom:14px">
-      <div class="radek">
-        <button class="btn" onclick="prihlas()">Přihlásit</button>
-        <button class="btn druhy" onclick="registruj()">Registrovat</button>
-      </div>
-      <div class="stav-msg" id="prihlasStav"></div>
+  <!-- Přihlášení (když nejsi přihlášen) -->
+  <div class="pf-blok" id="blokPrihlaseni" style="display:none;max-width:460px;margin:0 auto">
+    <h2>🔐 Přihlášení</h2>
+    <label for="email">E-mail</label>
+    <input type="email" id="email" autocomplete="email" style="width:100%;margin-bottom:10px">
+    <label for="heslo">Heslo</label>
+    <input type="password" id="heslo" autocomplete="current-password" style="width:100%;margin-bottom:14px">
+    <div class="radek">
+      <button class="btn" onclick="prihlas()">Přihlásit</button>
+      <button class="btn druhy" onclick="registruj()">Registrovat</button>
     </div>
+    <div class="stav-msg" id="prihlasStav"></div>
   </div>
 
   <div id="blokProfil" style="display:none">
-    <div class="sekce on" style="margin-top:16px">
-      <h2 style="font-size:1rem">✉️ Napiš adminovi</h2>
-      <div class="obsah">
-        <textarea id="zprava" rows="3" maxlength="1000" placeholder="Tvoje zpráva pro organizátory" style="width:100%;padding:9px;border-radius:10px;border:1px solid rgba(155,224,42,.3);background:#0f2d63;color:#eef6ff;font:inherit"></textarea>
-        <div class="radek" style="margin-top:10px"><button class="btn" onclick="posliZpravu()">Odeslat</button></div>
-        <div class="stav-msg" id="zpravaStav" style="margin-top:8px"></div>
+
+    <!-- HERO -->
+    <div class="pf-hero">
+      <div class="pf-avatar">⚽</div>
+      <div class="pf-jmeno" id="hJmeno">…</div>
+      <div class="pf-titul" id="hTitul"></div>
+      <div class="pf-hlaska" id="hHlaska"></div>
+      <div id="hRibbon"></div>
+      <div class="pf-stats">
+        <div class="pf-stat"><div class="v" id="hBody">–</div><div class="l">Celkem bodů</div></div>
+        <div class="pf-stat"><div class="v" id="hTipu">–</div><div class="l">Tipů</div></div>
+        <div class="pf-stat"><div class="v" id="hPresne">–</div><div class="l">Přesné</div></div>
+        <div class="pf-stat"><div class="v" id="hUcast">–</div><div class="l">Účast</div></div>
+      </div>
+      <div id="hPrumer" style="margin-top:12px;font-size:.85em"></div>
+      <button class="pf-share" onclick="sdiletKartu()">📤 Sdílet kartu</button>
+    </div>
+
+    <div class="pf-grid">
+      <div class="pf-blok">
+        <h2>⚡ Forma (posledních 5)</h2>
+        <div class="pf-forma" id="forma"></div>
+        <h2 style="margin-top:18px">📊 Úspěšnost po kolech</h2>
+        <div id="formaKola"></div>
+      </div>
+
+      <div class="pf-blok">
+        <h2>📊 Úspěšnost</h2>
+        <div id="uspesnost"></div>
+        <h2 style="margin-top:14px">🏅 Pozice v žebříčku</h2>
+        <div class="pf-poz" id="pozice"></div>
+      </div>
+
+      <div class="pf-blok pf-full">
+        <h2 onclick="prepniOdznaky()" style="cursor:pointer"><span>🏅 Odznáčky <span id="odznakyPocet" class="sm"></span></span><span class="sm" id="odznakyToggle">▼ zobrazit</span></h2>
+        <div class="pf-odz" id="odznaky"></div>
+      </div>
+
+      <div class="pf-blok pf-full">
+        <h2>⚽ Historie tipů (<span id="histPocet">0</span>)</h2>
+        <div id="historie"><div class="pf-muted">Načítám…</div></div>
       </div>
     </div>
-    <div class="sekce on">
-      <h2 style="font-size:1rem">👤 Tvůj profil</h2>
-      <div class="obsah">
-        <label for="jmeno">Přezdívka do žebříčku (2–20 znaků)</label>
-        <div class="dvojice" style="grid-template-columns:1fr auto">
-          <input type="text" id="jmeno" maxlength="20">
-          <button class="btn" onclick="ulozJmeno()">Uložit</button>
-        </div>
-        <div class="stav-msg" id="jmenoStav"></div>
-        <div class="radek" style="margin-top:20px"><button class="btn druhy" onclick="odhlas()">Odhlásit se</button></div>
+
+    <!-- ÚČET -->
+    <div class="pf-blok" style="margin-top:16px">
+      <h2>✉️ Napiš adminovi</h2>
+      <textarea id="zprava" rows="3" maxlength="1000" placeholder="Tvoje zpráva pro organizátory" style="width:100%;padding:9px;border-radius:10px;border:1px solid rgba(155,224,42,.3);background:#0f2d63;color:#eef6ff;font:inherit"></textarea>
+      <div class="radek" style="margin-top:10px"><button class="btn" onclick="posliZpravu()">Odeslat</button></div>
+      <div class="stav-msg" id="zpravaStav" style="margin-top:8px"></div>
+
+      <h2 style="margin-top:20px">👤 Přezdívka do žebříčku (2–20 znaků)</h2>
+      <div class="dvojice" style="grid-template-columns:1fr auto">
+        <input type="text" id="jmeno" maxlength="20">
+        <button class="btn" onclick="ulozJmeno()">Uložit</button>
       </div>
-    </div>
-    <div class="sekce on" style="margin-top:16px">
-      <h2 style="font-size:1rem">📜 Moje tipy</h2>
-      <div class="obsah" id="historie"><div class="muted">Načítám…</div></div>
+      <div class="stav-msg" id="jmenoStav"></div>
+
+      <div class="radek" style="margin-top:20px"><button class="btn druhy" onclick="odhlas()">Odhlásit se</button></div>
     </div>
   </div>
 
@@ -76,6 +187,8 @@
 
 <script src="chance-common.js"></script>
 <script>
+function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+
 async function zacni() {
   const { data } = await sb.auth.getSession();
   if (!data.session) { document.getElementById('blokPrihlaseni').style.display = 'block'; return; }
@@ -104,27 +217,209 @@ async function registruj() {
 
 async function odhlas() { await sb.auth.signOut(); location.reload(); }
 
+let DATA = null;
+
 async function nactiProfil() {
-  const j = await cGet('profil');
+  const [j, zj, zb] = await Promise.all([cGet('profil'), cGet('zapasy'), cGet('zebricek')]);
   if (!j.ok) {
-    document.getElementById('statistiky').innerHTML = `<div class="muted">${cEsc(j.chyba)}</div>`;
-    document.getElementById('historie').innerHTML = `<div class="muted">${cEsc(j.chyba)}</div>`;
+    document.getElementById('historie').innerHTML = `<div class="pf-muted">${cEsc(j.chyba || 'Profil se nenačetl.')}</div>`;
     return;
   }
   document.getElementById('jmeno').value = j.jmeno || '';
-  document.getElementById('statistiky').innerHTML = `
-    <div class="polozka" style="flex-direction:column;text-align:center"><b style="font-size:1.6rem">${j.body}</b><small>bodů</small></div>
-    <div class="polozka" style="flex-direction:column;text-align:center"><b style="font-size:1.6rem">${j.tipu}</b><small>tipů</small></div>`;
+  const hotove = (zj.zapasy || []).filter(z => z.stav === 'FT');
+  const tipy = j.tipy || [];
+  const vyhod = tipy.filter(t => t.zapas && t.zapas.stav === 'FT' && t.zapas.skore);
+  const presne = vyhod.filter(t => t.body === 3).length;
+  const trendy = vyhod.filter(t => t.body >= 1).length;
+  const ucast = pct(vyhod.length, hotove.length);
+  const body = j.body || 0;
 
-  const box = document.getElementById('historie');
-  box.innerHTML = j.tipy.length ? `<div class="seznam-admin">${j.tipy.map(t => {
-    const z = t.zapas;
-    const nazev = z ? `${cEsc(z.domaci)} – ${cEsc(z.hoste)}` : 'Zápas není v aktuální sezóně';
-    const vysledek = z && z.skore ? ` · výsledek ${z.skore.domaci}:${z.skore.hoste}` : ' · zatím bez výsledku';
-    return `<div class="polozka"><span>${nazev}<br><small>${cEsc(cDatum(z ? z.datum : null))} · tip ${t.tip.domaci}:${t.tip.hoste}${vysledek}</small></span>
-      <b>${t.body === null ? '–' : t.body + ' b'}</b></div>`;
-  }).join('')}</div>`
-    : '<div class="muted">Zatím žádné tipy.</div>';
+  const zebricek = zb.zebricek || [];
+  const poradi = zebricek.findIndex(r => r.jmeno === j.jmeno) + 1;
+  const pozice = body > 0 ? poradi : 0;
+  const prumer = zebricek.length ? zebricek.reduce((s, r) => s + r.body, 0) / zebricek.length : 0;
+
+  // série od nejnovějšího vyhodnoceného zápasu
+  let serieTrend = 0, seriePresne = 0;
+  for (const t of vyhod) { if (t.body >= 1) serieTrend++; else break; }
+  for (const t of vyhod) { if (t.body === 3) seriePresne++; else break; }
+
+  // titul a hláška
+  const kandidati = [
+    { p: pozice === 1, t: 'VLÁDCE LIGY', h: ['Žebříček mu leží u nohou.', 'Zatím vede – tabulka ho poslouchá.'] },
+    { p: presne >= 3, t: 'VĚŠTEC VÝSLEDKŮ', h: ['Přesné skóre mu leze do hlavy samo.', 'Vidí zápas dřív, než se odehraje.'] },
+    { p: ucast >= 80 && tipy.length >= 3, t: 'VĚRNÝ FANOUŠEK', h: ['Netipnul zápas? To se u něj nestává.', 'Účast blízko 100 %. Klobouk dolů.'] },
+  ].filter(k => k.p);
+  const titul = kandidati[0] || { t: 'NADĚJNÝ TIPÉR', h: ['Jeho velká chvíle teprve přijde.', 'Zatím sbírá zkušenosti.'] };
+  const hlaska = titul.h[Math.abs(hashText(j.jmeno || '')) % titul.h.length];
+
+  document.getElementById('hJmeno').textContent = j.jmeno || 'Hráč';
+  document.getElementById('hTitul').textContent = titul.t;
+  document.getElementById('hHlaska').textContent = `„${hlaska}“`;
+  document.getElementById('hBody').textContent = body;
+  document.getElementById('hTipu').textContent = tipy.length;
+  document.getElementById('hPresne').textContent = presne;
+  document.getElementById('hUcast').textContent = ucast + '%';
+  if (body > 0 && prumer) {
+    const rozdil = Math.round(body - prumer);
+    const znak = rozdil > 0 ? `<b style="color:#9be02a">+${rozdil} b. nad průměrem</b>`
+      : (rozdil < 0 ? `<b style="color:#e0554f">${rozdil} b. pod průměrem</b>` : '<b>přesně na průměru</b>');
+    document.getElementById('hPrumer').innerHTML = `📊 ${znak} <span style="opacity:.5">(Ø ${Math.round(prumer)})</span>`;
+  }
+  if (pozice === 1) document.getElementById('hRibbon').innerHTML = '<span class="pf-ribbon">👑 Vede žebříček</span>';
+
+  // forma (posledních 5 vyhodnocených)
+  document.getElementById('forma').innerHTML = vyhod.length
+    ? vyhod.slice(0, 5).map(t => {
+        if (t.body === 3) return `<div class="pf-f ok">🎯<small>+3 b.</small></div>`;
+        if (t.body === 1) return `<div class="pf-f part">✅<small>+1 b.</small></div>`;
+        return `<div class="pf-f fail">❌<small>0 b.</small></div>`;
+      }).join('')
+    : '<div class="pf-muted" style="flex:1">Zatím žádné vyhodnocené tipy.</div>';
+
+  // úspěšnost po kolech (max 3 b. na zápas)
+  const kola = {};
+  vyhod.forEach(t => {
+    const k = t.zapas.kolo || 0;
+    const m = kola[k] = kola[k] || { body: 0, max: 0 };
+    m.body += t.body; m.max += 3;
+  });
+  const kolaSeznam = Object.keys(kola).map(Number).sort((a, b) => b - a);
+  document.getElementById('formaKola').innerHTML = kolaSeznam.length
+    ? kolaSeznam.slice(0, 8).map(k => {
+        const m = kola[k], p = pct(m.body, m.max);
+        return `<div class="pf-fk"><span class="n">${k === 0 ? 'Ostatní' : k + '. kolo'}</span><div class="bar"><i style="width:${p}%"></i></div><span class="p">${p}%</span></div>`;
+      }).join('')
+    : '<div class="pf-muted">Zatím žádné vyhodnocené kolo.</div>';
+
+  // úspěšnost
+  const bar = (nazev, ikona, pocet, p) => `<div class="pf-usp"><div class="lbl"><span>${ikona} ${nazev}</span><b>${pocet}× · ${p}%</b></div><div class="bar"><div class="fill" style="width:${p}%"></div></div></div>`;
+  document.getElementById('uspesnost').innerHTML =
+    bar('Přesné výsledky', '🎯', presne, pct(presne, vyhod.length)) +
+    bar('Správné trendy', '📈', trendy, pct(trendy, vyhod.length)) +
+    bar('Účast na zápasech', '📅', vyhod.length, ucast);
+
+  // pozice
+  const pKarta = (rank, nazev, hodnota) => `<div class="pf-p"><span class="rank">${rank ? rank + '.' : '–'}</span><div><div class="n">${nazev}</div><div class="h">${hodnota}</div></div></div>`;
+  document.getElementById('pozice').innerHTML = pKarta(pozice, 'Celkově', body + ' b.') + pKarta(0, 'Tipů', tipy.length);
+
+  // odznaky
+  const odz = [
+    { on: tipy.length >= 1, ic: '⚽', l: 'První tip', p: 'Vsadil na aspoň jeden zápas.' },
+    { on: tipy.length >= 5, ic: '🐣', l: 'Rozkoukáno', p: 'Tipnul 5 zápasů.' },
+    { on: tipy.length >= 15, ic: '🔁', l: 'Stálice', p: 'Tipnul 15 zápasů.' },
+    { on: presne >= 1, ic: '🎯', l: 'Přesňák', p: `Trefil přesný výsledek (${presne}×).` },
+    { on: presne >= 3, ic: '🔮', l: 'Věštec', p: '3+ přesných výsledků.' },
+    { on: trendy >= 5, ic: '📈', l: 'Čtenář hry', p: '5+ správných trendů.' },
+    { on: trendy >= 15, ic: '♟️', l: 'Taktik', p: '15+ správných trendů.' },
+    { on: serieTrend >= 3, ic: '🔥', l: 'Ve formě', p: 'Právě teď 3 správné tipy v řadě.' },
+    { on: seriePresne >= 2, ic: '💎', l: 'Neomylný', p: 'Právě teď 2 přesné výsledky v řadě.' },
+    { on: body >= 10, ic: '✳️', l: 'Bodující', p: '10+ bodů.' },
+    { on: body >= 25, ic: '📊', l: 'Sběratel', p: '25+ bodů.' },
+    { on: body >= 50, ic: '💠', l: 'Padesátník', p: '50+ bodů.' },
+    { on: ucast >= 80 && tipy.length >= 5, ic: '📅', l: 'Věrný fanoušek', p: 'Účast 80 %+ na vyhodnocených zápasech.' },
+    { on: pozice >= 1 && pozice <= 3, ic: '🥉', l: 'Na bedně', p: 'Drží 1.–3. místo v žebříčku.' },
+    { on: pozice === 1, ic: '👑', l: 'Vládce ligy', p: 'Vede žebříček.' },
+  ];
+  document.getElementById('odznaky').innerHTML = odz.map(o => `
+    <div class="pf-o ${o.on ? 'on' : ''}"><div class="ic">${o.ic}</div><div class="l">${o.l}</div><div class="p">${o.p}</div></div>`).join('');
+  document.getElementById('odznakyPocet').textContent = odz.filter(o => o.on).length + '/' + odz.length;
+
+  // historie po kolech (rozbalení bodů)
+  document.getElementById('histPocet').textContent = tipy.length;
+  const skup = {};
+  tipy.forEach(t => { const k = (t.zapas && t.zapas.kolo) || 0; (skup[k] = skup[k] || []).push(t); });
+  let klic = Object.keys(skup).map(Number).sort((a, b) => b - a);
+  if (klic.includes(0)) { klic = klic.filter(x => x !== 0); klic.push(0); }
+  document.getElementById('historie').innerHTML = tipy.length
+    ? klic.map(k => `<div class="pf-kolo sbaleno">
+        <div class="pf-kolo-hl" onclick="this.parentElement.classList.toggle('sbaleno')"><span>${k === 0 ? 'Ostatní' : k + '. kolo'}</span><span>${skup[k].length} · ▾</span></div>
+        <div class="pf-kolo-obsah">${skup[k].map(polozkaHistorie).join('')}</div>
+      </div>`).join('')
+    : '<div class="pf-muted">Zatím žádné tipy na zápasy.</div>';
+
+  DATA = { jmeno: j.jmeno, body, presne, tipu: tipy.length, pozice, odz: odz.filter(o => o.on) };
+}
+
+function polozkaHistorie(t) {
+  const z = t.zapas;
+  const hotovo = !!(z && z.stav === 'FT' && z.skore);
+  const ikona = !hotovo ? '⏳' : (t.body === 3 ? '🎯' : (t.body === 1 ? '✅' : '❌'));
+  const nazev = z ? `${cEsc(z.domaci)} – ${cEsc(z.hoste)}` : 'Zápas není v aktuální sezóně';
+  const vysl = hotovo ? ` | Výsledek: ${z.skore.domaci}:${z.skore.hoste}` : ' | čeká na výsledek';
+  const rr = (nazev2, zisk) => `<div class="pf-rr"><span>${nazev2}</span><b class="${zisk ? 'ok' : 'no'}">${zisk ? '+' + zisk + ' b.' : '—'}</b></div>`;
+  const rozpad = hotovo ? `<div class="pf-rozpad">
+      ${rr('🎯 Přesné skóre', t.body === 3 ? 3 : 0)}
+      ${rr('✅ Správný výsledek (vítěz / remíza)', t.body === 1 ? 1 : 0)}
+      <div class="pf-rr celkem"><span>Celkem</span><b>${t.body || 0} b.</b></div>
+    </div>` : '';
+  return `<div class="pf-h${hotovo ? ' klik' : ''}" ${hotovo ? `onclick="this.querySelector('.pf-rozpad').classList.toggle('open')"` : ''}>
+    <span class="ik">${ikona}</span>
+    <div class="telo">
+      <div class="t">${nazev}</div>
+      <div class="s">Tip: ${t.tip.domaci}:${t.tip.hoste}${vysl}</div>
+      ${rozpad}
+    </div>
+    <div class="b">${hotovo ? '+' + (t.body || 0) + ' b.' : '–'}</div>
+  </div>`;
+}
+
+function hashText(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return h;
+}
+
+function prepniOdznaky() {
+  const w = document.getElementById('odznaky');
+  const otevri = !w.classList.contains('otevreny');
+  w.classList.toggle('otevreny', otevri);
+  document.getElementById('odznakyToggle').textContent = otevri ? '▲ skrýt' : '▼ zobrazit';
+}
+
+// Sdílecí karta (PNG) v barvách Chance
+async function sdiletKartu() {
+  const d = DATA || {};
+  const zlata = '#9be02a';
+  const W = 1080, H = 1350;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); const F = 'Inter, Arial, sans-serif';
+  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2f63c0'); bg.addColorStop(1, '#0f2d63');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  x.strokeStyle = zlata; x.lineWidth = 4;
+  if (x.roundRect) { x.beginPath(); x.roundRect(38, 38, W - 76, H - 76, 42); x.stroke(); }
+  x.textAlign = 'center';
+  x.fillStyle = zlata; x.font = '700 25px ' + F; x.fillText('CHANCE LIGA · SK NADĚJE', W / 2, 122);
+  x.font = '110px sans-serif'; x.fillStyle = '#ffffff'; x.fillText('⚽', W / 2, 340);
+  x.fillStyle = zlata; x.font = '900 70px ' + F; x.fillText(d.jmeno || 'Hráč', W / 2, 480);
+  x.fillStyle = zlata; x.font = '900 168px ' + F; x.fillText(String(d.body || 0), W / 2, 828);
+  x.fillStyle = 'rgba(255,255,255,.7)'; x.font = '700 38px ' + F; x.fillText('BODŮ CELKEM', W / 2, 886);
+  const staty = [
+    { v: d.tipu != null ? String(d.tipu) : '–', l: 'Tipů' },
+    { v: d.presne != null ? String(d.presne) : '–', l: 'Přesné' },
+    { v: d.pozice ? d.pozice + '.' : '–', l: 'Pozice' },
+  ];
+  const bw = 280, bh = 132, gap = 26, sx = (W - (bw * 3 + gap * 2)) / 2, sy = 948;
+  staty.forEach((st, i) => {
+    const bx = sx + i * (bw + gap);
+    x.fillStyle = 'rgba(255,255,255,.08)'; if (x.roundRect) { x.beginPath(); x.roundRect(bx, sy, bw, bh, 20); x.fill(); }
+    x.fillStyle = '#ffffff'; x.font = '900 56px ' + F; x.fillText(st.v, bx + bw / 2, sy + 68);
+    x.fillStyle = 'rgba(255,255,255,.7)'; x.font = '600 26px ' + F; x.fillText(st.l, bx + bw / 2, sy + 106);
+  });
+  const odz = (d.odz || []).slice(0, 5);
+  if (odz.length) { x.font = '60px sans-serif'; x.fillStyle = '#ffffff'; const step = 88, ox = W / 2 - (odz.length - 1) * step / 2; odz.forEach((o, i) => x.fillText(o.ic, ox + i * step, 1188)); }
+  x.fillStyle = '#ffffff'; x.font = '800 46px ' + F; x.fillText('sknadeje.cz/chance', W / 2, 1268);
+  x.fillStyle = 'rgba(255,255,255,.7)'; x.font = '600 27px ' + F; x.fillText('Přidej se do tipovačky! ⚽', W / 2, 1310);
+  c.toBlob(async (blob) => {
+    if (!blob) return;
+    const file = new File([blob], 'chance-karta.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Moje karta – Chance liga', text: (d.jmeno || 'Hráč') + ' · ' + (d.body || 0) + ' bodů' }); return; } catch (e) {}
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'chance-karta.png'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, 'image/png');
 }
 
 async function posliZpravu() {
@@ -139,6 +434,7 @@ async function ulozJmeno() {
   document.getElementById('jmenoStav').textContent = j.ok ? 'Uloženo.' : (j.chyba || 'Uložení se nepovedlo.');
 }
 
+cTemaEfekty();
 zacni();
 </script>
 </body>
