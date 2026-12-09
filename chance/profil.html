@@ -14,7 +14,6 @@
 <div class="wrap">
 
   <aside class="levy-panel">
-    <img class="levy-logo" src="../Chance_liga_logo.png" alt="Chance liga" onerror="this.style.display='none'">
     <h1>Chance liga</h1>
     <div class="sekce on">
       <div class="obsah" id="statistiky"></div>
@@ -27,6 +26,7 @@
     <a href="index.html" style="text-decoration:none;"><button>⚽ Tipovačka</button></a>
     <button class="tady">👤 Profil</button>
     <a href="zebricek.html" style="text-decoration:none;"><button>🏆 Žebříček</button></a>
+    <a id="nav-admin" href="admin.html" style="display:none;text-decoration:none;"><button>🛠 Admin</button></a>
     <a href="../hub.html" style="text-decoration:none;"><button>🏠 Hub</button></a>
   </div>
 
@@ -73,6 +73,7 @@ async function zacni() {
   if (!data.session) { document.getElementById('blokPrihlaseni').style.display = 'block'; return; }
   document.getElementById('blokProfil').style.display = 'block';
   nactiProfil();
+  cUkazAdmina();
 }
 
 async function prihlas() {
