@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chance liga · Naděje</title>
+<link rel="icon" href="../logo-nadeje.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05070f}
+body{min-height:100vh;color:#f0e6c8;font-family:'Inter',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px;text-align:center;
+  background:radial-gradient(900px 600px at 50% 30%,rgba(212,175,55,.10),transparent 70%),#05070f}
+.presents{font-size:.66rem;letter-spacing:6px;color:rgba(212,175,55,.55);font-weight:700;text-transform:uppercase}
+.logo{height:min(30vh,260px);width:auto;margin:20px auto 8px;filter:drop-shadow(0 0 30px rgba(212,175,55,.3));animation:plove 5s ease-in-out infinite}
+@keyframes plove{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.tip{font-size:.8rem;letter-spacing:5px;color:rgba(212,175,55,.6);font-weight:700;text-transform:uppercase;margin-top:12px}
+h1{margin:10px 0 0;font-size:clamp(2.2rem,6vw,3.6rem);font-weight:900;text-transform:uppercase;letter-spacing:5px;line-height:1.05;
+  background:linear-gradient(135deg,#d4af37 0%,#f0e6c8 50%,#b8901e 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.rule{width:120px;height:1px;background:linear-gradient(90deg,transparent,#d4af37,transparent);margin:26px auto}
+.vstup{display:inline-block;background:linear-gradient(135deg,#d4af37,#9a7b1e);color:#05070f;padding:16px 56px;border-radius:12px;font-size:.9rem;font-weight:900;letter-spacing:4px;text-transform:uppercase;text-decoration:none;box-shadow:0 10px 30px rgba(212,175,55,.3)}
+.info{max-width:520px;margin:24px auto 0;color:rgba(240,230,200,.7);font-size:.92rem;line-height:1.6}
+.zpet{margin-top:26px;font-size:.78rem;color:rgba(240,230,200,.5);text-decoration:none}
+.zpet:hover{color:#d4af37}
+</style>
+</head>
+<body>
+  <div class="presents">SK Naděje presents</div>
+  <img class="logo" src="../Chance_liga_logo.png" alt="Chance liga" onerror="this.style.display='none'">
+  <div class="tip">Tipovačka</div>
+  <h1>Chance liga</h1>
+  <div class="rule"></div>
+  <a class="vstup" href="index.html">⚽ Vstoupit</a>
+  <p class="info">Tipuj vždy jeden zápas kola. Za přesný výsledek dostaneš 3 body, za správný typ (výhra domácích, remíza, výhra hostů) 1 bod. Před začátkem sezóny přibude i tipování tabulky.</p>
+  <a class="zpet" href="../hub.html">← Zpět na výběr turnajů</a>
+</body>
+</html>

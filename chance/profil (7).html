@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chance liga · Profil · Naděje</title>
+<link rel="icon" href="../logo-nadeje.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../euro2028/kviz/kviz.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Chance liga · Profil</h1>
+    <nav class="nav">
+      <a href="index.html">⚽ Tipovačka</a>
+      <a href="zebricek.html">🏆 Žebříček</a>
+      <a href="../hub.html">🏠 Hub</a>
+    </nav>
+  </div>
+
+  <section class="blok" id="blokPrihlaseni" style="display:none;max-width:460px;margin:0 auto">
+    <h2>🔐 Přihlášení</h2>
+    <div class="obsah">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" autocomplete="email">
+      <label for="heslo">Heslo</label>
+      <input type="password" id="heslo" autocomplete="current-password">
+      <div class="radek" style="margin-top:18px">
+        <button class="btn" onclick="prihlas()">Přihlásit</button>
+        <button class="btn druhy" onclick="registruj()">Registrovat</button>
+      </div>
+      <div class="stav-msg" id="prihlasStav"></div>
+    </div>
+  </section>
+
+  <div class="grid" id="blokProfil" style="display:none">
+    <section class="blok">
+      <h2>👤 Tvůj profil</h2>
+      <div class="obsah">
+        <label for="jmeno">Přezdívka do žebříčku (2–20 znaků)</label>
+        <div class="dvojice" style="grid-template-columns:1fr auto">
+          <input type="text" id="jmeno" maxlength="20">
+          <button class="btn" onclick="ulozJmeno()">Uložit</button>
+        </div>
+        <div class="stav-msg" id="jmenoStav"></div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px" id="statistiky"></div>
+        <div class="radek" style="margin-top:20px"><button class="btn druhy" onclick="odhlas()">Odhlásit se</button></div>
+      </div>
+    </section>
+    <section class="blok">
+      <h2>📜 Moje tipy</h2>
+      <div class="obsah" id="historie"><div class="muted">Načítám…</div></div>
+    </section>
+  </div>
+</div>
+
+<script src="chance-common.js"></script>
+<script>
+async function zacni() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) { document.getElementById('blokPrihlaseni').style.display = 'block'; return; }
+  document.getElementById('blokProfil').style.display = 'grid';
+  nactiProfil();
+}
+
+async function prihlas() {
+  const { error } = await sb.auth.signInWithPassword({
+    email: document.getElementById('email').value.trim(),
+    password: document.getElementById('heslo').value,
+  });
+  if (error) { document.getElementById('prihlasStav').textContent = 'Přihlášení se nepovedlo: ' + error.message; return; }
+  location.reload();
+}
+
+async function registruj() {
+  const { error } = await sb.auth.signUp({
+    email: document.getElementById('email').value.trim(),
+    password: document.getElementById('heslo').value,
+  });
+  document.getElementById('prihlasStav').textContent = error ? 'Registrace se nepovedla: ' + error.message
+    : 'Účet je vytvořen. Pokud je potřeba, potvrď e-mail a pak se přihlas.';
+}
+
+async function odhlas() { await sb.auth.signOut(); location.reload(); }
+
+async function nactiProfil() {
+  const j = await cGet('profil');
+  if (!j.ok) { document.getElementById('statistiky').innerHTML = `<div class="muted">${cEsc(j.chyba)}</div>`; return; }
+  document.getElementById('jmeno').value = j.jmeno || '';
+  document.getElementById('statistiky').innerHTML = `
+    <div class="polozka" style="flex-direction:column;text-align:center"><b style="font-size:1.6rem">${j.body}</b><small>bodů</small></div>
+    <div class="polozka" style="flex-direction:column;text-align:center"><b style="font-size:1.6rem">${j.tipu}</b><small>tipů</small></div>`;
+  const box = document.getElementById('historie');
+  box.innerHTML = j.historie.length ? `<div class="seznam-admin">${j.historie.map(h => `
+    <div class="polozka"><span>${cEsc(h.zapas)}<br><small>tip ${cEsc(h.tip)}${h.skore ? ' · výsledek ' + cEsc(h.skore) : ' · zatím bez výsledku'}</small></span>
+      <b>${h.body === null ? '–' : h.body + ' b'}</b></div>`).join('')}</div>`
+    : '<div class="muted">Zatím žádné tipy.</div>';
+}
+
+async function ulozJmeno() {
+  const j = await cPost({ akce: 'jmeno', jmeno: document.getElementById('jmeno').value.trim() });
+  document.getElementById('jmenoStav').textContent = j.ok ? 'Uloženo.' : (j.chyba || 'Uložení se nepovedlo.');
+}
+
+zacni();
+</script>
+</body>
+</html>
