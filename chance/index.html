@@ -93,7 +93,22 @@ function vykresliKolo(j) {
   const tipy = {};
   (j.mujTipKolo || []).forEach(t => { tipy[String(t.zapas_id)] = t; });
   const zapasy = j.zapasy.filter(z => z.kolo === kolo);
-  box.innerHTML = `<div class="zapasy-mrizka">${zapasy.map(z => karta(z, tipy[z.id], (j.rozlozeni || {})[z.id])).join('')}</div>`;
+  const tipnuty = zapasy.find(z => tipy[z.id]);
+  const rozbaleno = rozbalenoKolo === kolo;
+  let vybrane = zapasy;
+  let tlacitko = '';
+  if (tipnuty) {
+    vybrane = rozbaleno ? zapasy : [tipnuty];
+    tlacitko = `<div class="zk-toggle-wrap"><button class="zk-toggle" onclick="prepniSeznamKola()">${rozbaleno ? '▴ Sbalit, nechat jen vybraný zápas' : '▾ Rozbalit zápasy kola (změnit tip nebo vybrat jiný)'}</button></div>`;
+  }
+  box.innerHTML = `${tlacitko}<div class="zapasy-mrizka">${vybrane.map(z => karta(z, tipy[z.id], (j.rozlozeni || {})[z.id])).join('')}</div>`;
+}
+
+let rozbalenoKolo = null;
+function prepniSeznamKola() {
+  if (!posledni) return;
+  rozbalenoKolo = (rozbalenoKolo === posledni.kolo) ? null : posledni.kolo;
+  vykresliKolo(posledni);
 }
 
 function zbyva(iso) {
@@ -187,7 +202,7 @@ async function ulozTip(id) {
   });
   zprava.className = 'zprava ' + (j.ok ? 'ok' : 'bad');
   zprava.textContent = j.ok ? 'Tip je uložený.' : (j.chyba || 'Něco se pokazilo.');
-  if (j.ok) nacti();
+  if (j.ok) { rozbalenoKolo = null; nacti(); }
 }
 
 function vykresliTabulku(radky) {
