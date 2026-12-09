@@ -796,11 +796,11 @@ body.sez-zima .nav button::after, body.sez-vanoce .nav button::after, body.sez-s
 
 /* ===== Chance paleta: limetka + tmavě modrá (přebití CL barev) ===== */
 :root {
-    --fial: #1f4fa8; --fial-rgb: 31,79,168;
+    --fial: #2f63c0; --fial-rgb: 47,99,192;
     --magenta: #5f9e12; --magenta-rgb: 95,158,18;
     --gold: #9be02a; --gold-rgb: 155,224,42;
-    --dark: #050b1f; --bg-top: #0c1a3a;
+    --dark: #0f2d63; --bg-top: #1a4080;
     --text: #eef6ff; --text-rgb: 238,246,255;
-    --card-bg: rgba(31,79,168,.08);
+    --card-bg: rgba(47,99,192,.08);
 }
-body { background: radial-gradient(1400px 700px at 50% -200px, rgba(155,224,42,.10), transparent 70%), #050b1f; color: #eef6ff; }
+body { background: radial-gradient(1400px 700px at 50% -200px, rgba(155,224,42,.10), transparent 70%), #0f2d63; color: #eef6ff; }
