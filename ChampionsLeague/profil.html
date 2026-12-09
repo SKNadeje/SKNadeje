@@ -723,8 +723,11 @@ async function load() {
             else if (z.vysledek_d === z.vysledek_h) trendMax = 2;
         }
         const maxB = 5 + trendMax + 1 + 1; // přesné + trend + rozdíl + počet
+        // Násobitel: 🃏 žolík ×2 (ne v nadílce), 🎅 nadílka ×2 – stejně jako v adminu.
+        // Body v tipu už násobitel obsahují, proto ho musím stejně započítat i do maxima.
+        const nas = (t.joker && !z.nadilka ? 2 : 1) * (z.nadilka ? 2 : 1);
         const m = koloMap[k] = koloMap[k] || { body: 0, max: 0, celkem: 0 };
-        m.body += (t.joker ? (t.body || 0) / 2 : (t.body || 0)); m.max += maxB; m.celkem++;
+        m.body += (t.body || 0); m.max += maxB * nas; m.celkem++;
     });
     let kolaU = Object.keys(koloMap).map(Number).sort((a, b) => b - a);
     if (kolaU.includes(0)) { kolaU = kolaU.filter(x => x !== 0); kolaU.push(0); }
