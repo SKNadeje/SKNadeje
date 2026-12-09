@@ -74,6 +74,34 @@ function cVanocniOzdoby() {
   document.body.appendChild(box);
 }
 
+// Loga týmů: soubory dej do složky chance/logo/ a název doplň sem (klíč = přesný název týmu v tabulce).
+// Dokud soubor chybí, zobrazí se barevný kroužek s iniciálami.
+const CHANCE_LOGA = {
+  'SK Slavia Praha': 'logo/slavia.png',
+  'FC Slovan Liberec': 'logo/liberec.png',
+  'FK Mladá Boleslav': 'logo/mlada-boleslav.png',
+  'AC Sparta Praha': 'logo/sparta.png',
+  'FC Viktoria Plzeň': 'logo/plzen.png',
+  'SK Sigma Olomouc': 'logo/olomouc.png',
+  'FK Jablonec': 'logo/jablonec.png',
+  'Bohemians Praha 1905': 'logo/bohemians.png',
+  'FK Teplice': 'logo/teplice.png',
+  'FC Zbrojovka Brno': 'logo/zbrojovka.png',
+  'FC Hradec Králové': 'logo/hradec.png',
+  'FK Pardubice': 'logo/pardubice.png',
+  'SK Artis Brno': 'logo/artis.png',
+  'FC Baník Ostrava': 'logo/banik.png',
+  '1.FC Slovácko': 'logo/slovacko.png',
+  'FC Zlín': 'logo/zlin.png',
+};
+
+function klubLogo(tym) {
+  const iniciala = String(tym ?? '').replace(/^(FC|FK|SK|AC|1\.FC)\s+/, '').charAt(0).toUpperCase();
+  const src = CHANCE_LOGA[tym];
+  const img = src ? `<img src="${cEsc(src)}" alt="" onerror="this.remove()">` : '';
+  return `<span class="klub-znak">${iniciala}${img}</span>`;
+}
+
 // Zapne sezónní téma podle nastavení v adminu
 async function cTemaEfekty() {
   const j = await cGet('tema');
