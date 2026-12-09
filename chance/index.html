@@ -93,7 +93,7 @@ function vykresliKolo(j) {
   const tipy = {};
   (j.mujTipKolo || []).forEach(t => { tipy[String(t.zapas_id)] = t; });
   const zapasy = j.zapasy.filter(z => z.kolo === kolo);
-  box.innerHTML = `<div class="zapasy-mrizka">${zapasy.map(z => karta(z, tipy[z.id])).join('')}</div>`;
+  box.innerHTML = `<div class="zapasy-mrizka">${zapasy.map(z => karta(z, tipy[z.id], (j.rozlozeni || {})[z.id])).join('')}</div>`;
 }
 
 function zbyva(iso) {
@@ -106,21 +106,46 @@ function zbyva(iso) {
   return `zbývá ${m} min`;
 }
 
-function karta(z, tip) {
-  const muzeTipovat = z.otevreny && posledni.prihlasen;
-  const skore = z.skore ? `${z.skore.domaci}:${z.skore.hoste}` : 'VS';
-  const uzaver = `Uzávěrka ${cDatum(z.datum)} · ${zbyva(z.datum)}`;
-  let info;
-  if (tip && z.otevreny) info = `✅ Tvůj tip ${tip.domaci}:${tip.hoste}<br><small>${uzaver}</small>`;
-  else if (tip) info = `✅ Tvůj tip ${tip.domaci}:${tip.hoste}`;
-  else if (!z.otevreny) info = 'Tipování uzavřeno';
-  else if (!posledni.prihlasen) info = `Přihlas se<br><small>${uzaver}</small>`;
-  else info = `Klikni a tipuj<br><small>${uzaver}</small>`;
+function kratkyOdpocet(iso) {
+  const ms = new Date(iso).getTime() - Date.now();
+  if (ms <= 0) return 'uzavřeno';
+  const min = Math.floor(ms / 60000);
+  const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
+  if (d > 0) return `${d} d ${h} h`;
+  if (h > 0) return `${h} h ${m} min`;
+  return `${m} min`;
+}
 
-  const klas = ['zapas-karta', tip ? 'tipnuto' : '', z.otevreny ? '' : 'uzavreno'].join(' ');
+function pruhTipu(r, z) {
+  if (!r || !r.celkem) return '';
+  const pd = Math.round(r.d / r.celkem * 100);
+  const pr = Math.round(r.r / r.celkem * 100);
+  const ph = Math.round(r.h / r.celkem * 100);
+  const zkr = s => cEsc((s || '').substring(0, 3).toUpperCase());
+  return `<div class="mr-bar">
+      <div style="width:${pd}%;background:var(--fial)"></div>
+      <div style="width:${pr}%;background:#8894a8"></div>
+      <div style="width:${ph}%;background:#2f63c0"></div>
+    </div>
+    <div class="mr-bar-popis"><span>${zkr(z.domaci)} ${pd}%</span><span>REMÍZA ${pr}%</span><span>${zkr(z.hoste)} ${ph}%</span></div>`;
+}
+
+function karta(z, tip, rozl) {
+  const muzeTipovat = z.otevreny && posledni.prihlasen;
+  const cas = cDatum(z.datum);
+  const horni = z.skore
+    ? `<div class="mr-vysl">${z.skore.domaci}:${z.skore.hoste}</div>`
+    : `<div class="mr-timer">${kratkyOdpocet(z.datum)}</div>`;
+  let stav;
+  if (tip) stav = `<div class="mr-tip">✓ ${tip.domaci}:${tip.hoste}</div>`;
+  else if (!z.otevreny) stav = `<div class="mr-faze">tipování uzavřeno</div>`;
+  else if (!posledni.prihlasen) stav = `<div class="mr-faze">přihlas se</div>`;
+  else stav = `<div class="mr-chybi">⚠ Chybí tip</div>`;
+
+  const klas = ['match-card', tip ? 'tipnuto' : (muzeTipovat ? 'netipnuto' : '')].join(' ');
   const onclick = muzeTipovat ? `onclick="otevriTip('${z.id}')"` : '';
   const formular = muzeTipovat ? `
-    <div class="zk-form" id="f-${z.id}" style="display:none" onclick="event.stopPropagation()">
+    <div class="details" id="f-${z.id}" onclick="event.stopPropagation()">
       <div class="tip-inputy">
         <input type="number" min="0" max="30" id="d-${z.id}" value="${tip ? tip.domaci : ''}">
         <span>:</span>
@@ -130,20 +155,21 @@ function karta(z, tip) {
       <div class="zprava" id="z-${z.id}" style="text-align:center;margin-top:6px"></div>
     </div>` : '';
 
-  const badge = tip ? '<div class="zk-badge">TVŮJ TIP</div>' : '';
   return `<div class="${klas}" id="k-${z.id}" ${onclick}>
-    ${badge}
-    <div class="zk-tymy"><span class="zk-tym">${cEsc(z.domaci)}</span><span class="zk-skore">${skore}</span><span class="zk-tym">${cEsc(z.hoste)}</span></div>
-    <div class="zk-cas">${cEsc(cDatum(z.datum))}</div>
-    <div class="zk-info">${info}</div>
+    <div class="mr">
+      <div class="mr-side"><span class="mr-name">${cEsc(z.domaci)}</span></div>
+      <div class="mr-center">${horni}${stav}<div class="mr-cas">${cEsc(cas)}</div></div>
+      <div class="mr-side host"><span class="mr-name">${cEsc(z.hoste)}</span></div>
+    </div>
+    ${pruhTipu(rozl, z)}
     ${formular}
   </div>`;
 }
 
 function otevriTip(id) {
-  document.querySelectorAll('.zk-form').forEach(f => f.style.display = 'none');
+  document.querySelectorAll('.details').forEach(f => f.classList.remove('open'));
   const f = document.getElementById('f-' + id);
-  if (f) f.style.display = 'block';
+  if (f) f.classList.add('open');
 }
 
 async function ulozTip(id) {
@@ -188,6 +214,7 @@ async function nactiZebricek() {
 }
 
 cUkazAdmina();
+cTemaEfekty();
 nacti();
 </script>
 </body>
