@@ -205,12 +205,66 @@ async function ulozTip(id) {
   if (j.ok) { rozbalenoKolo = null; nacti(); }
 }
 
+// ===== Detail týmu: výsledky a další program (pop-up po kliknutí v tabulce) =====
+function zavriTym() { const m = document.getElementById('tymModal'); if (m) m.style.display = 'none'; }
+function otevriTym(tym) {
+  if (!posledni || !posledni.zapasy) return;
+  const vse = posledni.zapasy.filter(z => z.domaci === tym || z.hoste === tym)
+    .sort((a, b) => new Date(a.datum) - new Date(b.datum));
+  const odehrane = vse.filter(z => z.stav === 'FT' && z.skore);
+  const budouci = vse.filter(z => !(z.stav === 'FT' && z.skore));
+  let V = 0, R = 0, P = 0;
+  const vysledek = z => {
+    const doma = z.domaci === tym;
+    const moje = doma ? z.skore.domaci : z.skore.hoste;
+    const cizi = doma ? z.skore.hoste : z.skore.domaci;
+    return moje > cizi ? 'V' : (moje === cizi ? 'R' : 'P');
+  };
+  odehrane.forEach(z => { const v = vysledek(z); if (v === 'V') V++; else if (v === 'R') R++; else P++; });
+  const radekOdehrany = z => {
+    const doma = z.domaci === tym;
+    const v = vysledek(z);
+    const soupr = doma ? z.hoste : z.domaci;
+    return `<div class="tm-r"><span class="tm-kolo">${z.kolo}. kolo</span>
+      <span class="tm-ha">${doma ? 'D' : 'A'}</span>
+      <span class="tm-sou">${cEsc(soupr)}</span>
+      <span class="tm-vys ${v === 'V' ? 'v' : (v === 'R' ? 'r' : 'p')}">${z.skore.domaci}:${z.skore.hoste}</span></div>`;
+  };
+  const radekBudouci = z => {
+    const doma = z.domaci === tym;
+    const soupr = doma ? z.hoste : z.domaci;
+    return `<div class="tm-r"><span class="tm-kolo">${z.kolo}. kolo</span>
+      <span class="tm-ha">${doma ? 'D' : 'A'}</span>
+      <span class="tm-sou">${cEsc(soupr)}</span>
+      <span class="tm-vys">${cEsc(cDatum(z.datum))}</span></div>`;
+  };
+  let box = document.getElementById('tymModal');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'tymModal';
+    box.className = 'tm-overlay';
+    box.innerHTML = '<div class="tm-box" onclick="event.stopPropagation()"><button class="tm-x" onclick="zavriTym()">✕</button><div id="tmObsah"></div></div>';
+    box.addEventListener('click', zavriTym);
+    document.body.appendChild(box);
+  }
+  document.getElementById('tmObsah').innerHTML = `
+    <div class="tm-h">${cEsc(tym)}</div>
+    <div class="tm-sum">${odehrane.length} odehraných · <b>${V}</b> výher · <b>${R}</b> remíz · <b>${P}</b> proher</div>
+    <div class="tm-sec">📋 Výsledky</div>
+    ${odehrane.length ? odehrane.map(radekOdehrany).join('') : '<div class="tm-prazdno">Zatím žádný odehraný zápas.</div>'}
+    <div class="tm-sec">📅 Další program</div>
+    ${budouci.length ? budouci.map(radekBudouci).join('') : '<div class="tm-prazdno">Žádné další zápasy.</div>'}
+    <div class="tm-leg">D = doma, A = venku</div>`;
+  box.style.display = 'flex';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') zavriTym(); });
+
 function vykresliTabulku(radky) {
   const box = document.getElementById('tabulka');
   if (!radky || !radky.length) { box.innerHTML = '<div class="prazdno">Tabulka zatím není k dispozici.</div>'; return; }
   box.innerHTML = `<table class="tabulka">
     <thead><tr><th>#</th><th class="t">Tým</th><th class="num">Z</th><th class="num">Sk</th><th class="num">B</th></tr></thead>
-    <tbody>${radky.map(r => `<tr>
+    <tbody>${radky.map(r => `<tr class="tym-radek" data-tym="${cEsc(r.tym)}" onclick="otevriTym(this.dataset.tym)">
       <td>${r.pozice}</td>
       <td class="t">${cEsc(r.tym)}</td>
       <td class="num">${r.zapasy}</td>
