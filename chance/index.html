@@ -32,7 +32,7 @@
 @media (min-width:1000px){
   .rozlozeni{grid-template-columns:300px minmax(0,1fr) 380px;align-items:start}
   .levy{position:sticky;top:20px}
-  .pravy{position:sticky;top:20px}
+  .pravy{position:static}
 }
 .prazdno{color:var(--muted);text-align:center;padding:14px;font-size:.9rem}
 </style>
@@ -162,7 +162,7 @@ function vykresliKolo(zapasy) {
   box.innerHTML = zapasy.map(z => `
     <div class="polozka">
       <span><b>${cEsc(z.domaci)} – ${cEsc(z.hoste)}</b><br><small>${cEsc(cDatum(z.datum))}</small></span>
-      <b>${z.skore ? z.skore[0] + ':' + z.skore[1] : '–'}</b>
+      <b>${z.skore ? z.skore.domaci + ':' + z.skore.hoste : '–'}</b>
     </div>`).join('');
 }
 
