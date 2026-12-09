@@ -1730,7 +1730,6 @@ function renderZapasy() {
                     ${mujTip
                         ? `<div class="mr-tip">✓ ${mujTip.skore}${hotovo ? ` <b>+${mujTip.body}</b>` : ''}</div>${zivyBodHtml(m, mujTip, zavreno, hotovo)}`
                         : ((!zavreno && !hotovo && mojeId) ? `<div class="mr-chybi">⚠ Chybí tip</div>` : `<div class="mr-faze">${FAZE_TXT[m.faze] || m.faze}</div>`)}
-                    ${zivyBodHtml(m, mujTip, zavreno, hotovo)}
                 </div>
                 <div class="mr-side host"><span class="mr-name">${m.hoste}</span>${logoTymu(m.hoste, 24)}</div>
             </div>
@@ -1883,9 +1882,10 @@ const SEZONY = {
 function sezonaKlic(override) {
     if (override && override !== 'auto') return override; // 'zadne' = vypnuto
     const d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
+    if (md >= 1101 && md <= 1209) return 'zima';
     if (md >= 1210 && md <= 1227) return 'vanoce';
     if (md >= 1228 || md <= 102) return 'silvestr';
-    if (md >= 1101 && md <= 1209) return 'zima';
+    if (md >= 103 && md <= 229) return 'zima';
     if (md >= 301 && md <= 514) return 'velikonoce';
     if (md >= 515 && md <= 831) return 'leto';
     if (md >= 1025 && md <= 1101) return 'halloween';
