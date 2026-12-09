@@ -155,7 +155,9 @@ function karta(z, tip, rozl) {
       <div class="zprava" id="z-${z.id}" style="text-align:center;margin-top:6px"></div>
     </div>` : '';
 
+  const tvuj = tip ? '<div class="zk-tvuj">✓ Tvůj tip</div>' : '';
   return `<div class="${klas}" id="k-${z.id}" ${onclick}>
+    ${tvuj}
     <div class="mr">
       <div class="mr-side"><span class="mr-name">${cEsc(z.domaci)}</span></div>
       <div class="mr-center">${horni}${stav}<div class="mr-cas">${cEsc(cas)}</div></div>
