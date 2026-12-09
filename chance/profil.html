@@ -46,6 +46,14 @@
   </div>
 
   <div id="blokProfil" style="display:none">
+    <div class="sekce on" style="margin-top:16px">
+      <h2 style="font-size:1rem">✉️ Napiš adminovi</h2>
+      <div class="obsah">
+        <textarea id="zprava" rows="3" maxlength="1000" placeholder="Tvoje zpráva pro organizátory" style="width:100%;padding:9px;border-radius:10px;border:1px solid rgba(155,224,42,.3);background:#0f2d63;color:#eef6ff;font:inherit"></textarea>
+        <div class="radek" style="margin-top:10px"><button class="btn" onclick="posliZpravu()">Odeslat</button></div>
+        <div class="stav-msg" id="zpravaStav" style="margin-top:8px"></div>
+      </div>
+    </div>
     <div class="sekce on">
       <h2 style="font-size:1rem">👤 Tvůj profil</h2>
       <div class="obsah">
@@ -117,6 +125,13 @@ async function nactiProfil() {
       <b>${t.body === null ? '–' : t.body + ' b'}</b></div>`;
   }).join('')}</div>`
     : '<div class="muted">Zatím žádné tipy.</div>';
+}
+
+async function posliZpravu() {
+  const text = document.getElementById('zprava').value.trim();
+  const j = await cPost({ akce: 'zprava', text });
+  document.getElementById('zpravaStav').textContent = j.ok ? 'Zpráva odeslána.' : (j.chyba || 'Odeslání se nepovedlo.');
+  if (j.ok) document.getElementById('zprava').value = '';
 }
 
 async function ulozJmeno() {
