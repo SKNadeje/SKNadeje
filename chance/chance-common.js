@@ -39,3 +39,45 @@ async function cUkazAdmina() {
 function cDatum(iso) {
   return iso ? new Date(iso).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
 }
+
+
+// Vánoční téma podle vzoru CL: padající dárky a stromečky, svítící stromeček, boční ozdoby na PC
+function cVanocniOzdoby() {
+  if (document.querySelector('.sezona-snih')) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const levo = document.createElement('div');
+  levo.className = 'side-ozdoba left';
+  levo.innerHTML = '🎄<div class="side-mini">🎁🎁🎁</div>';
+  const pravo = document.createElement('div');
+  pravo.className = 'side-ozdoba right';
+  pravo.textContent = '🎅';
+  document.body.append(levo, pravo);
+
+  if (reduce) return;
+
+  const strom = document.createElement('div');
+  strom.className = 'vanocni-stromek';
+  strom.textContent = '🎄';
+  document.body.appendChild(strom);
+
+  const sada = ['🎁', '🎄', '⭐', '🎅'];
+  const pocet = Math.max(18, Math.min(48, Math.round(innerWidth / 44)));
+  let h = '';
+  for (let i = 0; i < pocet; i++) {
+    const e = sada[Math.floor(Math.random() * sada.length)];
+    h += `<span class="snih-vlocka" style="left:${(Math.random() * 100).toFixed(1)}%;font-size:${(10 + Math.random() * 14).toFixed(0)}px;animation-duration:${(7 + Math.random() * 8).toFixed(1)}s;animation-delay:${(-Math.random() * 15).toFixed(1)}s">${e}</span>`;
+  }
+  const box = document.createElement('div');
+  box.className = 'sezona-snih';
+  box.innerHTML = h;
+  document.body.appendChild(box);
+}
+
+// Zapne sezónní téma podle nastavení v adminu
+async function cTemaEfekty() {
+  const j = await cGet('tema');
+  if (!j.ok) return;
+  document.body.classList.add('tema-' + j.tema);
+  if (j.tema === 'vanoce') cVanocniOzdoby();
+}
