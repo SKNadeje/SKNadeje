@@ -79,7 +79,7 @@ function cVanocniOzdoby() {
 const CHANCE_LOGA = {
   'SK Slavia Praha': 'logo/slavia.png',
   'FC Slovan Liberec': 'logo/liberec.png',
-  'FK Mladá Boleslav': 'logo/mlada-boleslav.png',
+  'FK Mladá Boleslav': 'logo/boleslav.png',
   'AC Sparta Praha': 'logo/sparta.png',
   'FC Viktoria Plzeň': 'logo/plzen.png',
   'SK Sigma Olomouc': 'logo/olomouc.png',
@@ -90,7 +90,7 @@ const CHANCE_LOGA = {
   'FC Hradec Králové': 'logo/hradec.png',
   'FK Pardubice': 'logo/pardubice.png',
   'SK Artis Brno': 'logo/artis.png',
-  'FC Baník Ostrava': 'logo/banik.png',
+  'FC Baník Ostrava': 'logo/ostrava.png',
   '1.FC Slovácko': 'logo/slovacko.png',
   'FC Zlín': 'logo/zlin.png',
 };
