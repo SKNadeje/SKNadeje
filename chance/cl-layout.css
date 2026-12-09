@@ -1150,3 +1150,10 @@ body > .wrap { position: relative; z-index: 1; }
 .pravy-panel table.tabulka th.t, .pravy-panel table.tabulka td.t { text-align: left !important; }
 .pravy-panel table.tabulka td.t { display: table-cell; }
 .pravy-panel table.tabulka td.t .klub-znak { vertical-align: middle; }
+
+/* ===== v9: vodoznak z obrázku chance_trophy (když soubor chybí, zůstane záložní pohár) ===== */
+body::before {
+  background:
+    url("chance_trophy.png") center 52% / min(62vmin, 560px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%239be02a' d='M25 8h50v22c0 16-10 28-25 28S25 46 25 30V8zM8 12h12v8c0 10 4 14 9 16-6 2-10 0-13-2C8 30 8 22 8 12zM92 12H80v8c0 10-4 14-9 16 6 2 10 0 13-2 6-4 6-12 6-22zM42 60h16v18h14v10H28V78h14V60z'/%3E%3C/svg%3E") center 52% / min(62vmin, 560px) no-repeat;
+}
