@@ -1047,3 +1047,26 @@ body.tema-vanoce .nav button::after { content: "🎄"; position: absolute; top: 
   .match-card.tipnuto { transform: none !important; }
   h1 { font-size: 1.6rem !important; }
 }
+
+/* ===== Oprava: sníh až za obsahem (jen pozadí), čitelný odpočet na kartách ===== */
+.sezona-snih { z-index: -1 !important; }
+.match-card .mr-timer {
+  color: #9be02a !important; font-weight: 900 !important;
+  background: rgba(155,224,42,.14) !important; border: 1px solid rgba(155,224,42,.55) !important;
+  text-shadow: 0 0 8px rgba(155,224,42,.35);
+}
+
+/* ===== Mobil: nadpis a navigace v hlavičce jako v CL ===== */
+@media (max-width: 640px) {
+  .levy-panel h1, h1 {
+    font-size: 2.1rem !important; letter-spacing: 4px !important; line-height: 1.1;
+    margin: 6px 0 10px !important; text-shadow: 0 0 18px rgba(155,224,42,.35);
+  }
+  .levy-panel h1::after {
+    content: ""; display: block; width: 140px; height: 2px; margin: 10px auto 0;
+    background: linear-gradient(90deg, transparent, #9be02a, transparent);
+  }
+  .nav { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
+  .nav > a, .nav > button { width: 100%; flex: none !important; }
+  .nav button { font-size: .6rem !important; padding: 8px 4px !important; letter-spacing: .3px; white-space: nowrap; }
+}
