@@ -420,6 +420,22 @@ document.addEventListener('click',function(e){ var sw=document.getElementById('t
         </div>
     </div>
 
+    <!-- ✏️ HERNÍ PŘEZDÍVKA (jen vlastní profil) -->
+    <div class="blok" id="jmenoBox" style="display:none;">
+        <h2 style="cursor:pointer; display:flex; align-items:center; justify-content:space-between;" onclick="prepniJmenoEdit()">
+            <span>✏️ Herní přezdívka</span>
+            <span id="jmenoToggle" style="font-size:.7em; opacity:.6;">▼ změnit</span>
+        </h2>
+        <div id="jmenoEditWrap" style="display:none;">
+            <div style="text-align:center; font-size:.72em; opacity:.55; margin-bottom:12px;">2–20 znaků, musí být jedinečná. Změní se i u tvých dosavadních tipů v žebříčku.</div>
+            <div style="display:flex; gap:8px;">
+                <input id="jmenoInput" maxlength="20" style="flex:1; padding:10px 12px; border-radius:12px; border:1px solid rgba(212,175,55,.35); background:rgba(5,8,15,.6); color:var(--text); font:inherit; min-width:0;">
+                <button onclick="ulozJmenoCL()" style="background:linear-gradient(120deg,#f0c359,#d4af37); color:#1a1206; border:none; padding:10px 18px; border-radius:100px; font-weight:800; cursor:pointer; font-family:inherit;">Uložit</button>
+            </div>
+            <div id="jmenoMsg" style="text-align:center; font-size:.8em; margin-top:10px; min-height:1em;"></div>
+        </div>
+    </div>
+
     <div class="blok">
         <h2>⚡ Forma (posledních 5 zápasů)</h2>
         <div class="forma" id="forma"></div>
@@ -480,6 +496,30 @@ function hashCode(str) {
     return h;
 }
 
+// ✏️ Změna herní přezdívky (jen na vlastním profilu)
+async function nastavJmenoBox(uid, mojeId) {
+    if (!mojeId || uid !== mojeId) return;
+    const { data } = await sb.from('hraci').select('jmeno').eq('user_id', mojeId).maybeSingle();
+    document.getElementById('jmenoBox').style.display = 'block';
+    document.getElementById('jmenoInput').value = data?.jmeno || '';
+}
+function prepniJmenoEdit() {
+    const w = document.getElementById('jmenoEditWrap');
+    const otevri = w.style.display === 'none';
+    w.style.display = otevri ? 'block' : 'none';
+    document.getElementById('jmenoToggle').textContent = otevri ? '▲ zavřít' : '▼ změnit';
+}
+async function ulozJmenoCL() {
+    const msg = document.getElementById('jmenoMsg');
+    const jm = document.getElementById('jmenoInput').value.trim();
+    if (jm.length < 2 || jm.length > 20) { msg.style.color = '#e74c3c'; msg.textContent = 'Přezdívka musí mít 2 až 20 znaků.'; return; }
+    msg.style.color = 'var(--text)'; msg.textContent = 'Ukládám…';
+    const { error } = await sb.rpc('zmen_jmeno', { p_jmeno: jm });
+    if (error) { msg.style.color = '#e74c3c'; msg.textContent = error.message; return; }
+    msg.style.color = '#2ecc71'; msg.textContent = '✔ Přezdívka změněna';
+    setTimeout(() => location.reload(), 900);
+}
+
 async function load() {
     const params = new URLSearchParams(location.search);
     let uid = params.get('id');
@@ -527,6 +567,7 @@ async function load() {
 
     // ⚽ Avatar – načti VŽDY (i před začátkem, když hráč ještě netipoval)
     await nactiAvatar(uid, mojeAktualniId);
+    await nastavJmenoBox(uid, mojeAktualniId);
 
     if (!mojeTipy.length && !mujDl) { document.getElementById('hJmeno').textContent = 'Hráč zatím netipoval'; return; }
 
