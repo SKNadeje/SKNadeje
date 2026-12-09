@@ -30,6 +30,8 @@
     <a href="../hub.html" style="text-decoration:none;"><button>🏠 Hub</button></a>
   </div>
 
+  <div id="oznameni" class="sekce on" style="display:none;max-width:720px;margin:0 auto 14px"></div>
+
   <div class="stav" id="stav" style="text-align:center;font-size:.8rem;opacity:.7;margin-bottom:10px">Načítám…</div>
 
   <div class="sekce on" id="sekce-tipy">
@@ -58,6 +60,8 @@ async function nacti() {
   if (!j.ok) { stav.innerHTML = `<span class="chyba">${cEsc(j.chyba || 'Data se nenačetla.')}</span>`; return; }
   stav.textContent = 'Aktualizováno ' + new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
   document.getElementById('koloCislo').textContent = j.tipovany ? `· ${j.tipovany.kolo}. kolo` : '';
+  document.body.className = 'tema-' + (j.tema || 'vychozi');
+  vykresliOznameni(j.oznameni || []);
   vykresliTip(j);
   vykresliTabulku(j.tabulka);
   // zápasy kola = všechny zápasy stejného kola jako tipovaný
@@ -65,6 +69,14 @@ async function nacti() {
   vykresliKolo(kolo ? j.zapasy.filter(z => z.kolo === kolo) : []);
   nactiZebricek();
   setTimeout(nacti, 60000);
+}
+
+function vykresliOznameni(seznam) {
+  const box = document.getElementById('oznameni');
+  if (!seznam.length) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  box.innerHTML = `<h2 style="font-size:1rem;margin:0 0 8px">📢 Oznámení</h2>` +
+    seznam.map(o => `<div class="polozka"><span>${cEsc(o.text)}<br><small>${cEsc(cDatum(o.created_at))}</small></span></div>`).join('');
 }
 
 function vykresliTip(j) {
