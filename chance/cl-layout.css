@@ -843,3 +843,88 @@ th, table th, .tabulka th { color: #9be02a !important; }
   }
   #sekce-kolo { margin-top: 0 !important; }
 }
+
+/* ===== EFEKTY (Chance liga): lesk, záře, hover, pohyb pozadí ===== */
+
+/* jemně se pohybující záře na pozadí */
+body::before {
+  content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(600px 400px at 20% 30%, rgba(155,224,42,.10), transparent 70%),
+    radial-gradient(700px 450px at 85% 70%, rgba(47,99,192,.25), transparent 70%);
+  animation: chanceDrift 18s ease-in-out infinite alternate;
+}
+@keyframes chanceDrift {
+  from { transform: translate3d(0,0,0) scale(1); }
+  to   { transform: translate3d(40px,-30px,0) scale(1.08); }
+}
+
+/* panely jako karty se stínem a lehkou září */
+.sekce, .levy-panel, .pravy-panel > .sekce {
+  background: linear-gradient(160deg, rgba(26,64,128,.75), rgba(15,45,99,.85)) !important;
+  border: 1px solid rgba(155,224,42,.22) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35), 0 0 24px rgba(155,224,42,.08) !important;
+  backdrop-filter: blur(6px);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.sekce:hover { border-color: rgba(155,224,42,.4) !important; box-shadow: 0 14px 36px rgba(0,0,0,.4), 0 0 32px rgba(155,224,42,.14) !important; }
+
+/* nadpisy se září */
+h1, h2 { text-shadow: 0 0 14px rgba(155,224,42,.45); letter-spacing: .5px; }
+
+/* tlačítka: lesk a zvednutí */
+.btn, button.btn {
+  background: linear-gradient(135deg,#c5f55f,#9be02a 50%,#5f9e12) !important;
+  color: #0f2d63 !important;
+  box-shadow: 0 6px 18px rgba(155,224,42,.35);
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+  position: relative; overflow: hidden;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(155,224,42,.55); filter: brightness(1.05); }
+.btn::after {
+  content: ""; position: absolute; top: 0; left: -75%; width: 50%; height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255,255,255,.55), transparent);
+  transform: skewX(-20deg); animation: chanceShine 3.2s ease-in-out infinite;
+}
+@keyframes chanceShine { 0%,60% { left: -75%; } 100% { left: 130%; } }
+
+/* navigace: záře při najetí */
+.nav button, .nav a button { transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+.nav button:hover { transform: translateY(-2px); box-shadow: 0 0 18px rgba(155,224,42,.45); }
+
+/* karty zápasů kola: hover a lesk */
+.polozka {
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  border: 1px solid rgba(155,224,42,.15); border-radius: 14px;
+}
+.polozka:hover { transform: translateY(-2px); border-color: rgba(155,224,42,.5); box-shadow: 0 8px 22px rgba(0,0,0,.3), 0 0 16px rgba(155,224,42,.2); }
+
+/* tabulka: pruhy a zvýraznění řádku při najetí */
+table tbody tr { transition: background .18s ease; }
+table tbody tr:nth-child(even) { background: rgba(255,255,255,.03); }
+table tbody tr:hover { background: rgba(155,224,42,.12); }
+table th { border-bottom: 1px solid rgba(155,224,42,.35) !important; }
+table tbody tr:nth-child(-n+3) td:first-child { color: #9be02a; font-weight: 800; text-shadow: 0 0 10px rgba(155,224,42,.5); }
+
+/* tip: výrazná karta s vstupy a zářícím skóre */
+.tip-zapas {
+  background: rgba(15,45,99,.6); border: 1px solid rgba(155,224,42,.3); border-radius: 18px;
+  box-shadow: 0 0 30px rgba(155,224,42,.15); padding: 18px;
+}
+.tip-zapas .vs { text-shadow: 0 0 12px rgba(155,224,42,.6); }
+.tip-inputy input {
+  background: #0f2d63 !important; border: 1px solid rgba(155,224,42,.4) !important;
+  color: #9be02a !important; font-weight: 900; font-size: 1.8rem; text-align: center;
+  border-radius: 14px; transition: box-shadow .2s ease, border-color .2s ease;
+}
+.tip-inputy input:focus { outline: none; border-color: #9be02a !important; box-shadow: 0 0 0 3px rgba(155,224,42,.25), 0 0 22px rgba(155,224,42,.35); }
+
+/* žebříček a levý panel: pořadí má záři */
+.levy-panel h1 { text-align: center; }
+
+/* respektuje nastavení „omezit pohyb“ */
+@media (prefers-reduced-motion: reduce) {
+  body::before, .btn::after { animation: none !important; }
+  .sekce, .polozka, .btn, .nav button { transition: none !important; }
+}
