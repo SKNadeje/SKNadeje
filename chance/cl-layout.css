@@ -1018,3 +1018,10 @@ body.tema-vanoce .nav button::after { content: "🎄"; position: absolute; top: 
 .pravy-panel table.tabulka { width: 100%; font-size: .92em; }
 .pravy-panel table.tabulka td.t, .pravy-panel table.tabulka th.t { white-space: nowrap; }
 .pravy-panel table.tabulka td.num, .pravy-panel table.tabulka th.num { white-space: nowrap; }
+
+/* ===== Pravý panel (tabulka) na celou šířku svého sloupce, střed se roztáhne ===== */
+@media (min-width: 1000px) {
+  body .wrap { grid-template-columns: 280px minmax(0, 1fr) 600px !important; column-gap: 24px; }
+  body .wrap > .pravy-panel { display: block !important; grid-template-columns: none !important; width: 100% !important; }
+  body .wrap > .pravy-panel > .sekce { width: 100%; }
+}
