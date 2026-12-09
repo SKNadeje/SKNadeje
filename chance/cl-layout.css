@@ -804,3 +804,12 @@ body.sez-zima .nav button::after, body.sez-vanoce .nav button::after, body.sez-s
     --card-bg: rgba(47,99,192,.08);
 }
 body { background: radial-gradient(1400px 700px at 50% -200px, rgba(155,224,42,.10), transparent 70%), #0f2d63; color: #eef6ff; }
+
+/* ===== Limetkové akcenty (nadpisy, navigace, hlavičky tabulek, aktivní tlačítko) ===== */
+h1, h2, .levy-panel h1 { color: #9be02a; }
+.nav button { color: #9be02a; border-color: rgba(155,224,42,.45); }
+.nav button:hover { background: rgba(155,224,42,.12); }
+.nav button.tady, .nav .tady { background: #9be02a; color: #0f2d63; border-color: #9be02a; }
+table th, .tabulka th { color: #9be02a; }
+.sekce h2, .obsah h2 { color: #9be02a; }
+.prazdno, .muted { color: #c9d8f0; }
