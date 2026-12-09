@@ -928,3 +928,10 @@ table tbody tr:nth-child(-n+3) td:first-child { color: #9be02a; font-weight: 800
   body::before, .btn::after { animation: none !important; }
   .sekce, .polozka, .btn, .nav button { transition: none !important; }
 }
+
+/* ===== Oprava: datum zápasu v tipu na jednom řádku ===== */
+.tip-zapas .vs { font-size: .8rem; line-height: 1.2; letter-spacing: 2px; }
+.tip-zapas .vs small {
+  display: block; font-size: .72rem; letter-spacing: .5px; font-weight: 700;
+  color: #c5f55f; white-space: nowrap; margin-top: 6px;
+}
