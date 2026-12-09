@@ -10,85 +10,122 @@
 <link rel="stylesheet" href="cl-layout.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.form-grid label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
-.form-grid input{padding:9px;border-radius:8px;border:1px solid rgba(155,224,42,.25);background:#173a72;color:inherit;font:inherit}
-.form-grid .cely{grid-column:1/-1}
-.skore-radek{display:flex;gap:10px;align-items:center}
-.skore-radek input{width:80px;text-align:center}
-.akce{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.zprava-ok{color:#8fe3a0}
-.zprava-chyba{color:#ff8a80}
-@media (max-width:600px){.form-grid{grid-template-columns:1fr}}
+.admin-wrap { max-width: 1400px; margin: 0 auto; padding: 0 12px; }
+#obsah { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.karta { min-width: 0; padding: 18px; }
+.karta h2 { margin: 0 0 12px; font-size: 1rem; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-grid label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: #c9d8f0; }
+.form-grid input, .form-grid select, .form-grid textarea {
+  padding: 9px; border-radius: 10px; border: 1px solid rgba(155,224,42,.3);
+  background: #0f2d63; color: #eef6ff; font: inherit;
+}
+.form-grid .cely { grid-column: 1 / -1; }
+.skore-radek { display: flex; gap: 10px; align-items: center; }
+.skore-radek input { width: 80px; text-align: center; }
+.akce { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.zprava-ok { color: #9be02a; }
+.zprava-chyba { color: #ff8a80; }
+.tabulka-admin { width: 100%; font-size: .85rem; border-collapse: collapse; }
+.tabulka-admin td, .tabulka-admin th { padding: 6px 4px; text-align: left; }
+.tabulka-admin .num { text-align: right; }
+.radek-mini { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.scroll-box { max-height: 420px; overflow-y: auto; }
+.vstup { padding: 8px; border-radius: 10px; border: 1px solid rgba(155,224,42,.3); background: #0f2d63; color: #eef6ff; }
+@media (min-width: 1000px) {
+  #obsah { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  #obsah > .karta.cele { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <h1>Chance liga · Admin</h1>
-    <nav class="nav">
-      <a href="index.html">⚽ Tipovačka</a>
-      <a href="profil.html">👤 Profil</a>
-      <a href="../hub.html">🏠 Hub</a>
-    </nav>
-  </div>
+<div class="admin-wrap">
+  <a class="zpet" href="index.html">← Zpět na tipovačku</a>
+  <h1>⚙️ Chance liga · Admin</h1>
+  <div id="stavAdmin" class="muted" style="margin:12px 0">Ověřuji oprávnění…</div>
 
-  <div class="blok" id="stavAdmin"><div class="obsah muted">Ověřuji přístup…</div></div>
+  <div id="obsah" style="display:none">
 
-  <div class="grid" id="adminObsah" style="display:none">
-    <section class="blok">
+    <section class="karta sekce on">
+      <h2>➕ Zápas a výsledek</h2>
+      <input type="hidden" id="zid">
+      <div class="form-grid">
+        <label>Kolo <input class="vstup" type="number" id="fKolo" min="1" max="60"></label>
+        <label>Datum a čas výkopu <input class="vstup" type="datetime-local" id="fDatum"></label>
+        <label>Domácí <input class="vstup" type="text" id="fDomaci" placeholder="např. SK Slavia Praha"></label>
+        <label>Hosté <input class="vstup" type="text" id="fHoste" placeholder="např. FC Viktoria Plzeň"></label>
+        <label class="cely">Výsledek (nech prázdné, pokud zápas ještě nebyl)
+          <span class="skore-radek">
+            <input class="vstup" type="number" id="fSD" min="0" max="30" placeholder="domácí">
+            <span>:</span>
+            <input class="vstup" type="number" id="fSH" min="0" max="30" placeholder="hosté">
+          </span>
+        </label>
+      </div>
+      <div class="radek-mini" style="margin-top:14px">
+        <button class="btn" onclick="ulozit()">Uložit zápas</button>
+        <button class="btn druhy" onclick="novy()">Vyprázdnit</button>
+      </div>
+      <div id="stavForm" style="margin-top:10px"></div>
+    </section>
+
+    <section class="karta sekce on">
       <h2>📅 Zápasy kola</h2>
-      <div class="obsah">
-        <div class="radek" style="gap:8px;align-items:center">
-          <label class="muted">Kolo <input type="number" id="kolo" min="1" max="60" style="width:80px;padding:8px;border-radius:8px;border:1px solid rgba(155,224,42,.25);background:#173a72;color:inherit"></label>
-          <button class="btn druhy" onclick="nactiKolo()">Načíst</button>
-          <button class="btn druhy" onclick="automaticky()">Automaticky (nejbližší zápas)</button>
-        </div>
-        <div class="muted" id="infoKolo" style="margin:12px 0"></div>
-        <div class="seznam-admin" id="zapasy"></div>
-        <div class="stav-msg" id="stavMsg" style="margin-top:12px"></div>
+      <div class="radek-mini">
+        <label class="muted">Kolo <input class="vstup" type="number" id="kolo" min="1" max="60" style="width:80px"></label>
+        <button class="btn druhy" onclick="nactiKolo()">Načíst</button>
+        <button class="btn druhy" onclick="automaticky()">Automaticky (nejbližší)</button>
       </div>
+      <div class="muted" id="infoKolo" style="margin:12px 0"></div>
+      <div class="scroll-box" id="zapasy"></div>
+      <div id="stavMsg" style="margin-top:10px"></div>
     </section>
 
-    <section class="blok">
-      <h2 id="formNadpis">➕ Nový zápas</h2>
-      <div class="obsah">
-        <input type="hidden" id="zid">
-        <div class="form-grid">
-          <label>Kolo
-            <input type="number" id="fKolo" min="1" max="60">
-          </label>
-          <label>Datum a čas výkopu
-            <input type="datetime-local" id="fDatum">
-          </label>
-          <label>Domácí
-            <input type="text" id="fDomaci" placeholder="např. Sparta Praha">
-          </label>
-          <label>Hosté
-            <input type="text" id="fHoste" placeholder="např. Slavia Praha">
-          </label>
-          <label class="cely">Výsledek (nech prázdné, pokud zápas ještě nebyl)
-            <span class="skore-radek">
-              <input type="number" id="fSD" min="0" max="30" placeholder="domácí">
-              <span>:</span>
-              <input type="number" id="fSH" min="0" max="30" placeholder="hosté">
-            </span>
-          </label>
-        </div>
-        <div class="radek" style="margin-top:16px;gap:8px">
-          <button class="btn" onclick="ulozit()">Uložit zápas</button>
-          <button class="btn druhy" onclick="novy()">Vyprázdnit</button>
-        </div>
-        <div class="stav-msg" id="stavForm" style="margin-top:12px"></div>
-      </div>
+    <section class="karta sekce on cele">
+      <h2>👥 Účastníci <span id="pocetHracu" class="muted"></span></h2>
+      <div class="scroll-box" id="hraci"><div class="muted">Načítám…</div></div>
     </section>
 
-    <section class="blok">
+    <section class="karta sekce on">
+      <h2>📢 Oznámení hráčům</h2>
+      <div class="muted" style="font-size:.85rem;margin-bottom:8px">Zobrazí se hráčům na tipovačce (posledních 5).</div>
+      <div class="form-grid">
+        <label class="cely">Text oznámení
+          <textarea class="vstup" id="oznText" rows="3" maxlength="500" placeholder="Např. Tipování na příští kolo se otevře v pátek."></textarea>
+        </label>
+      </div>
+      <div class="radek-mini" style="margin-top:10px"><button class="btn" onclick="pridejOznameni()">Odeslat oznámení</button></div>
+      <div id="oznStav" style="margin-top:8px"></div>
+      <div class="scroll-box" id="oznSeznam" style="margin-top:12px"></div>
+    </section>
+
+    <section class="karta sekce on">
+      <h2>✉️ Zprávy od hráčů <span id="pocetZprav" class="muted"></span></h2>
+      <div class="scroll-box" id="zpravy"><div class="muted">Načítám…</div></div>
+    </section>
+
+    <section class="karta sekce on">
+      <h2>🎄 Sezónní téma</h2>
+      <div class="radek-mini">
+        <select class="vstup" id="tema">
+          <option value="vychozi">Výchozí</option>
+          <option value="vanoce">Vánoce</option>
+          <option value="zima">Zima</option>
+          <option value="jaro">Jaro</option>
+        </select>
+        <button class="btn" onclick="ulozTema()">Uložit téma</button>
+      </div>
+      <div id="temaStav" style="margin-top:8px"></div>
+    </section>
+
+    <section class="karta sekce on cele">
       <h2>ℹ️ Jak to funguje</h2>
-      <div class="obsah muted">
-        Zápasy a výsledky zadáváš ručně. Po zápase doplň skóre a tabulka se přepočítá sama (3 body za výhru, 1 za remízu). Tipuje se vždy jeden zápas kola. Výchozí je nejbližší zápas bez výsledku. Tipování se uzavírá výkopem.
+      <div class="muted" style="font-size:.9rem;line-height:1.5">
+        Zápasy a výsledky zadáváš ručně. Po zápase doplň skóre a tabulka se přepočítá sama (3 body za výhru, 1 za remízu). Tipuje se vždy jeden zápas kola (nejbližší nezačatý, nebo ten, který nastavíš tlačítkem „Tipovat“). Tipování se uzavírá výkopem.
       </div>
     </section>
+
   </div>
 </div>
 
@@ -98,45 +135,43 @@ let zapasyKola = [];
 let tipovanyId = null;
 
 function pad(n) { return String(n).padStart(2, '0'); }
-
-// ISO z databáze → hodnota pro datetime-local (místní čas)
 function naLokalni(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
-
 function zprava(id, text, ok) {
   const el = document.getElementById(id);
   el.textContent = text;
-  el.className = 'stav-msg ' + (ok ? 'zprava-ok' : 'zprava-chyba');
+  el.className = ok ? 'zprava-ok' : 'zprava-chyba';
 }
 
 async function zacni() {
   const { data } = await sb.auth.getSession();
   const stav = document.getElementById('stavAdmin');
   if (!data.session) {
-    stav.innerHTML = '<div class="obsah">Nejdřív se <a href="profil.html" style="color:var(--accent)">přihlas</a>.</div>';
+    stav.innerHTML = 'Nejdřív se <a href="profil.html" style="color:#9be02a">přihlas</a>.';
     return;
   }
   const j = await cPost({ akce: 'admin_zapasy' });
-  if (!j.ok) {
-    stav.innerHTML = `<div class="obsah">${cEsc(j.chyba || 'Nemáš přístup.')}</div>`;
-    return;
-  }
+  if (!j.ok) { stav.textContent = j.chyba || 'Nemáš přístup.'; return; }
   stav.style.display = 'none';
-  document.getElementById('adminObsah').style.display = 'grid';
+  document.getElementById('obsah').style.display = 'grid';
   novy();
   zobrazKolo(j);
+  nactiHrace();
+  nactiZpravy();
+  nactiTema();
+  nactiOznameni();
 }
 
+// ----- zápasy -----
 async function nactiKolo() {
   const k = Number(document.getElementById('kolo').value);
   const j = await cPost({ akce: 'admin_zapasy', kolo: k });
   if (!j.ok) { zprava('stavMsg', j.chyba || 'Chyba.', false); return; }
   zobrazKolo(j);
 }
-
 function zobrazKolo(j) {
   tipovanyId = j.tipovany;
   zapasyKola = j.zapasy;
@@ -144,7 +179,7 @@ function zobrazKolo(j) {
   document.getElementById('fKolo').value = j.kolo;
   document.getElementById('infoKolo').textContent = `Kolo ${j.kolo}. Zvýrazněný zápas se právě tipuje.`;
   document.getElementById('zapasy').innerHTML = zapasyKola.map((z, i) => `
-    <div class="polozka" style="${z.id === tipovanyId ? 'border-color:var(--accent)' : ''}">
+    <div class="polozka" style="${z.id === tipovanyId ? 'border-color:#9be02a' : ''}">
       <span><b>${cEsc(z.domaci)} – ${cEsc(z.hoste)}</b><br>
       <small>${cEsc(cDatum(z.datum))} · ${z.skore ? z.skore.domaci + ':' + z.skore.hoste : 'bez výsledku'}</small></span>
       <span class="akce">
@@ -154,7 +189,6 @@ function zobrazKolo(j) {
       </span>
     </div>`).join('') || '<div class="muted">V tomto kole zatím nejsou žádné zápasy.</div>';
 }
-
 function upravit(i) {
   const z = zapasyKola[i];
   document.getElementById('zid').value = z.id;
@@ -164,22 +198,14 @@ function upravit(i) {
   document.getElementById('fHoste').value = z.hoste;
   document.getElementById('fSD').value = z.skore ? z.skore.domaci : '';
   document.getElementById('fSH').value = z.skore ? z.skore.hoste : '';
-  document.getElementById('formNadpis').textContent = '✏️ Úprava zápasu';
-  document.getElementById('stavForm').textContent = '';
+  zprava('stavForm', 'Upravuješ zápas.', true);
 }
-
 function novy() {
   document.getElementById('zid').value = '';
   document.getElementById('fKolo').value = document.getElementById('kolo').value || '';
-  document.getElementById('fDatum').value = '';
-  document.getElementById('fDomaci').value = '';
-  document.getElementById('fHoste').value = '';
-  document.getElementById('fSD').value = '';
-  document.getElementById('fSH').value = '';
-  document.getElementById('formNadpis').textContent = '➕ Nový zápas';
+  ['fDatum', 'fDomaci', 'fHoste', 'fSD', 'fSH'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('stavForm').textContent = '';
 }
-
 async function ulozit() {
   const datumLokal = document.getElementById('fDatum').value;
   if (!datumLokal) { zprava('stavForm', 'Vyplň datum a čas.', false); return; }
@@ -196,12 +222,10 @@ async function ulozit() {
   if (!j.ok) { zprava('stavForm', j.chyba || 'Chyba.', false); return; }
   zprava('stavForm', 'Uloženo.', true);
   const kolo = Number(document.getElementById('fKolo').value);
-  document.getElementById('kolo').value = kolo;
   await nactiKolo();
   novy();
   document.getElementById('kolo').value = kolo;
 }
-
 async function smazat(i) {
   const z = zapasyKola[i];
   if (!confirm(`Smazat zápas ${z.domaci} – ${z.hoste}?`)) return;
@@ -209,17 +233,82 @@ async function smazat(i) {
   zprava('stavMsg', j.ok ? 'Smazáno.' : (j.chyba || 'Chyba.'), j.ok);
   if (j.ok) await nactiKolo();
 }
-
 async function tipovat(i) {
   const j = await cPost({ akce: 'admin_tipovany', zapas_id: zapasyKola[i].id });
-  zprava('stavMsg', j.ok ? 'Uloženo.' : (j.chyba || 'Chyba.'), j.ok);
+  zprava('stavMsg', j.ok ? 'Nastaveno.' : (j.chyba || 'Chyba.'), j.ok);
   if (j.ok) await nactiKolo();
 }
-
 async function automaticky() {
   const j = await cPost({ akce: 'admin_auto' });
   zprava('stavMsg', j.ok ? 'Nastaveno na automat.' : (j.chyba || 'Chyba.'), j.ok);
   if (j.ok) await nactiKolo();
+}
+
+// ----- účastníci -----
+async function nactiHrace() {
+  const j = await cPost({ akce: 'admin_hraci' });
+  const box = document.getElementById('hraci');
+  if (!j.ok) { box.innerHTML = `<div class="muted">${cEsc(j.chyba)}</div>`; return; }
+  document.getElementById('pocetHracu').textContent = `(${j.hraci.length})`;
+  box.innerHTML = `<table class="tabulka-admin">
+    <thead><tr><th>Přezdívka</th><th>E-mail</th><th class="num">Tipů</th><th class="num">Body</th><th>Role</th></tr></thead>
+    <tbody>${j.hraci.map(h => {
+      const body = (j.zebricek.find(z => z.jmeno === h.jmeno) || {}).body ?? 0;
+      return `<tr>
+        <td>${cEsc(h.jmeno || '—')}</td>
+        <td>${cEsc(h.email)}</td>
+        <td class="num">${h.tipu}</td>
+        <td class="num"><b>${body}</b></td>
+        <td>${h.admin ? '👑 admin' : 'hráč'}</td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+// ----- oznámení -----
+async function nactiOznameni() {
+  const j = await cGet('zapasy');
+  const box = document.getElementById('oznSeznam');
+  if (!j.ok || !j.oznameni) { box.innerHTML = ''; return; }
+  box.innerHTML = j.oznameni.length ? j.oznameni.map(o => `
+    <div class="polozka"><span>${cEsc(o.text)}<br><small>${cEsc(cDatum(o.created_at))}</small></span>
+      <button class="btn druhy" onclick="smazatOznameni(${o.id})">Smazat</button></div>`).join('')
+    : '<div class="muted">Zatím žádné oznámení.</div>';
+}
+async function pridejOznameni() {
+  const text = document.getElementById('oznText').value.trim();
+  const j = await cPost({ akce: 'admin_oznameni_pridat', text });
+  zprava('oznStav', j.ok ? 'Odesláno.' : (j.chyba || 'Chyba.'), j.ok);
+  if (j.ok) { document.getElementById('oznText').value = ''; nactiOznameni(); }
+}
+async function smazatOznameni(id) {
+  const j = await cPost({ akce: 'admin_oznameni_smazat', id });
+  if (j.ok) nactiOznameni();
+}
+
+// ----- zprávy od hráčů -----
+async function nactiZpravy() {
+  const j = await cPost({ akce: 'admin_zpravy' });
+  const box = document.getElementById('zpravy');
+  if (!j.ok) { box.innerHTML = `<div class="muted">${cEsc(j.chyba)}</div>`; return; }
+  document.getElementById('pocetZprav').textContent = `(${j.zpravy.length})`;
+  box.innerHTML = j.zpravy.length ? j.zpravy.map(z => `
+    <div class="polozka"><span><b>${cEsc(z.jmeno || 'Hráč')}</b> · <small>${cEsc(cDatum(z.created_at))}</small><br>${cEsc(z.text)}</span>
+      <button class="btn druhy" onclick="smazatZpravu(${z.id})">Smazat</button></div>`).join('')
+    : '<div class="muted">Zatím žádné zprávy.</div>';
+}
+async function smazatZpravu(id) {
+  const j = await cPost({ akce: 'admin_zprava_smazat', id });
+  if (j.ok) nactiZpravy();
+}
+
+// ----- sezónní téma -----
+async function nactiTema() {
+  const j = await cGet('zapasy');
+  if (j.ok && j.tema) document.getElementById('tema').value = j.tema;
+}
+async function ulozTema() {
+  const tema = document.getElementById('tema').value;
+  const j = await cPost({ akce: 'admin_tema', tema });
+  zprava('temaStav', j.ok ? 'Téma uloženo.' : (j.chyba || 'Chyba.'), j.ok);
 }
 
 zacni();
