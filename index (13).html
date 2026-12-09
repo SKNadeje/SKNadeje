@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chance liga · Tipovačka · Naděje</title>
+<link rel="icon" href="../logo-nadeje.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../euro2028/kviz/kviz.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+.wrap{max-width:none;padding:22px 22px 48px}
+.hlava{text-align:center;padding:14px 18px 12px;border:1px solid rgba(212,175,55,.18);border-radius:18px;background:rgba(15,20,35,.6);margin-bottom:20px}
+.hlava .kicker{font-size:.68rem;letter-spacing:3px;color:rgba(212,175,55,.65);font-weight:800;text-transform:uppercase}
+.hlava h1{margin:6px 0 4px;font-size:clamp(1.8rem,3.4vw,2.8rem);font-weight:900;text-transform:uppercase;letter-spacing:4px;
+  background:linear-gradient(135deg,#f0e6c8,#d4af37 45%,#f0e6c8 75%,#b8901e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hlava .stav{font-size:.78rem;color:var(--muted);margin-bottom:10px;min-height:1em}
+.hlava .nav{margin-top:8px}
+.rozlozeni{display:grid;grid-template-columns:1fr;gap:20px}
+.stred{display:flex;flex-direction:column;gap:20px;min-width:0}
+.tip-zapas{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;padding:20px 8px}
+.tym{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-weight:800;font-size:1.05rem}
+.tym img{width:64px;height:64px;object-fit:contain}
+.vs{font-size:.8rem;color:var(--muted);letter-spacing:2px;font-weight:700}
+.tip-inputy{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 6px}
+.tip-inputy input{width:76px;text-align:center;font-size:1.6rem;font-weight:900;padding:8px}
+.tip-inputy span{font-size:1.6rem;font-weight:900;color:var(--accent)}
+.kolo-seznam .polozka{margin-bottom:8px}
+.uzavreno{color:var(--bad);font-weight:800}
+.tabulka td.t{font-weight:700}
+.side-zebricek{position:sticky;top:20px}
+@media (min-width:1000px){
+  .rozlozeni{grid-template-columns:300px minmax(0,1fr) 380px;align-items:start}
+  .levy{position:sticky;top:20px}
+  .pravy{position:sticky;top:20px}
+}
+.prazdno{color:var(--muted);text-align:center;padding:14px;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hlava">
+    <div class="kicker">SK Naděje · Tipovačka</div>
+    <h1>Chance liga</h1>
+    <div class="stav" id="stav">Načítám…</div>
+    <nav class="nav">
+      <a href="welcome.html">ℹ️ Info</a>
+      <a href="profil.html">👤 Profil</a>
+      <a href="zebricek.html">🏆 Žebříček</a>
+      <a href="admin.html">🛠 Admin</a>
+      <a href="../hub.html">🏠 Hub</a>
+    </nav>
+  </header>
+
+  <div class="rozlozeni">
+    <aside class="levy">
+      <section class="blok">
+        <h2>🏆 Žebříček</h2>
+        <div class="obsah" id="zebricek"><div class="prazdno">Načítám…</div></div>
+      </section>
+    </aside>
+
+    <main class="stred">
+      <section class="blok">
+        <h2>🎯 Tipuj zápas kola <span id="koloCislo"></span></h2>
+        <div class="obsah" id="tip"><div class="prazdno">Načítám…</div></div>
+      </section>
+
+      <section class="blok">
+        <h2>📋 Tabulka na začátku sezóny</h2>
+        <div class="obsah"><div class="prazdno">Připravujeme. Tipování tabulky a další doplňky upřesníme.</div></div>
+      </section>
+    </main>
+
+    <aside class="pravy">
+      <section class="blok">
+        <h2>📊 Tabulka</h2>
+        <div class="obsah" id="tabulka"><div class="prazdno">Načítám…</div></div>
+      </section>
+      <section class="blok" style="margin-top:20px">
+        <h2>📅 Zápasy kola</h2>
+        <div class="obsah kolo-seznam" id="kolo"><div class="prazdno">Načítám…</div></div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script src="chance-common.js"></script>
+<script>
+let stavDat = null;
+
+async function nacti() {
+  const j = await cGet('zapasy');
+  const stav = document.getElementById('stav');
+  if (!j.ok) { stav.innerHTML = `<span class="chyba">${cEsc(j.chyba || 'Data se nenačetla.')}</span>`; return; }
+  stav.innerHTML = j.poznamka ? `<span style="color:var(--accent)">${cEsc(j.poznamka)}</span>` : 'Aktualizováno ' + new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+  stavDat = j;
+  document.getElementById('koloCislo').textContent = j.kolo ? `· ${j.kolo}. kolo` : '';
+  vykresliTip(j);
+  vykresliTabulku(j.tabulka);
+  vykresliKolo(j.kolo_zapasy);
+  nactiZebricek();
+  setTimeout(nacti, 60000);
+}
+
+function vykresliTip(j) {
+  const box = document.getElementById('tip');
+  const z = j.tipovany;
+  if (!z) { box.innerHTML = '<div class="prazdno">Teď se netipuje žádný zápas.</div>'; return; }
+  const uzavreno = !z.otevreny;
+  const mujTip = j.mujTip;
+  const znak = u => u ? `<img src="${cEsc(u)}" alt="">` : '';
+  let ovladani = '';
+  if (!j.prihlasen) {
+    ovladani = `<div style="text-align:center"><a class="btn" href="profil.html" style="text-decoration:none">Přihlas se a tipuj</a></div>`;
+  } else if (uzavreno) {
+    ovladani = `<div class="uzavreno" style="text-align:center">Tipování je uzavřené.${mujTip ? ` Tvůj tip: ${mujTip.domaci}:${mujTip.hoste}` : ' Netipoval jsi.'}</div>`;
+  } else {
+    ovladani = `<div class="tip-inputy">
+        <input type="number" min="0" max="30" id="tipDom" value="${mujTip ? mujTip.domaci : ''}">
+        <span>:</span>
+        <input type="number" min="0" max="30" id="tipHos" value="${mujTip ? mujTip.hoste : ''}">
+      </div>
+      <div style="text-align:center"><button class="btn" onclick="uloz(${z.id})">${mujTip ? 'Změnit tip' : 'Uložit tip'}</button></div>
+      <div class="zprava" id="tipZprava" style="text-align:center"></div>`;
+  }
+  box.innerHTML = `
+    <div class="tip-zapas">
+      <div class="tym">${znak(z.znakDomaci)}<span>${cEsc(z.domaci)}</span></div>
+      <div class="vs">${z.skore ? z.skore[0] + ' : ' + z.skore[1] : 'VS'}<br><small>${cEsc(cDatum(z.datum))}</small></div>
+      <div class="tym">${znak(z.znakHoste)}<span>${cEsc(z.hoste)}</span></div>
+    </div>
+    ${ovladani}`;
+}
+
+async function uloz(zapasId) {
+  const dom = document.getElementById('tipDom').value;
+  const hos = document.getElementById('tipHos').value;
+  const z = document.getElementById('tipZprava');
+  const j = await cPost({ akce: 'tip', zapas_id: zapasId, domaci: dom, hoste: hos });
+  z.className = 'zprava ' + (j.ok ? 'ok' : 'bad');
+  z.textContent = j.ok ? 'Tip je uložený.' : (j.chyba || 'Něco se pokazilo.');
+  if (j.ok) nacti();
+}
+
+function vykresliTabulku(radky) {
+  const box = document.getElementById('tabulka');
+  if (!radky || !radky.length) { box.innerHTML = '<div class="prazdno">Tabulka zatím není v datech API.</div>'; return; }
+  box.innerHTML = `<table class="tabulka">
+    <thead><tr><th>#</th><th class="t">Tým</th><th class="num">Z</th><th class="num">Sk</th><th class="num">B</th></tr></thead>
+    <tbody>${radky.map(r => `<tr>
+      <td>${r.pozice}</td>
+      <td class="t">${cEsc(r.tym)}</td>
+      <td class="num">${r.zapasy}</td>
+      <td class="num">${cEsc(r.skore)}</td>
+      <td class="num"><b>${r.body}</b></td></tr>`).join('')}</tbody></table>`;
+}
+
+function vykresliKolo(zapasy) {
+  const box = document.getElementById('kolo');
+  if (!zapasy || !zapasy.length) { box.innerHTML = '<div class="prazdno">Žádné nadcházející zápasy.</div>'; return; }
+  box.innerHTML = zapasy.map(z => `
+    <div class="polozka">
+      <span><b>${cEsc(z.domaci)} – ${cEsc(z.hoste)}</b><br><small>${cEsc(cDatum(z.datum))}</small></span>
+      <b>${z.skore ? z.skore[0] + ':' + z.skore[1] : '–'}</b>
+    </div>`).join('');
+}
+
+async function nactiZebricek() {
+  const box = document.getElementById('zebricek');
+  const j = await cGet('zebricek');
+  if (!j.ok) { box.innerHTML = '<div class="prazdno">Žebříček se nepodařilo načíst.</div>'; return; }
+  if (!j.zebricek.length) { box.innerHTML = '<div class="prazdno">Zatím nikdo netipoval dohraný zápas.</div>'; return; }
+  const medaile = ['🥇', '🥈', '🥉'];
+  box.innerHTML = `<table><thead><tr><th>#</th><th>Hráč</th><th class="num">Body</th></tr></thead><tbody>
+    ${j.zebricek.map((r, i) => `<tr class="${r.ja ? 'ja' : ''}"><td>${medaile[i] || (i + 1) + '.'}</td>
+      <td>${cEsc(r.jmeno)}${r.ja ? ' (ty)' : ''}</td><td class="num"><b>${r.body}</b></td></tr>`).join('')}
+    </tbody></table>`;
+}
+
+nacti();
+</script>
+</body>
+</html>
