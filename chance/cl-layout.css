@@ -813,3 +813,16 @@ h1, h2, .levy-panel h1 { color: #9be02a; }
 table th, .tabulka th { color: #9be02a; }
 .sekce h2, .obsah h2 { color: #9be02a; }
 .prazdno, .muted { color: #c9d8f0; }
+
+/* ===== Finální limetkové přebití (!important – přebije gradienty CL a chance.css) ===== */
+h1, h2, .levy-panel h1, .sekce h2, .obsah h2 {
+  color: #9be02a !important;
+  -webkit-text-fill-color: #9be02a !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+}
+th, table th, .tabulka th { color: #9be02a !important; }
+.nav button { color: #9be02a !important; }
+.nav button.tady, .nav .tady { color: #0f2d63 !important; }
+.vs, .tip-inputy span, tr.ja td { color: #9be02a !important; }
