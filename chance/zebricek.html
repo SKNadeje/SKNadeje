@@ -14,7 +14,6 @@
 <div class="wrap">
 
   <aside class="levy-panel">
-    <img class="levy-logo" src="../Chance_liga_logo.png" alt="Chance liga" onerror="this.style.display='none'">
     <h1>Chance liga</h1>
   </aside>
 
@@ -24,6 +23,7 @@
     <a href="index.html" style="text-decoration:none;"><button>⚽ Tipovačka</button></a>
     <a href="profil.html" style="text-decoration:none;"><button>👤 Profil</button></a>
     <button class="tady">🏆 Žebříček</button>
+    <a id="nav-admin" href="admin.html" style="display:none;text-decoration:none;"><button>🛠 Admin</button></a>
     <a href="../hub.html" style="text-decoration:none;"><button>🏠 Hub</button></a>
   </div>
 
@@ -35,6 +35,7 @@
 </div>
 <script src="chance-common.js"></script>
 <script>
+cUkazAdmina();
 cGet('zebricek').then(j => {
   const box = document.getElementById('zebricek');
   if (!j.ok) { box.innerHTML = `<div class="muted">${cEsc(j.chyba)}</div>`; return; }
