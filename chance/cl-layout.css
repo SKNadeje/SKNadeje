@@ -980,3 +980,11 @@ body.tema-vanoce .nav button::after { content: "🎄"; position: absolute; top: 
 .zk-info { margin-top: 8px; font-size: .9rem; }
 .zk-info small { color: #c7d7f2; }
 .zk-form { margin-top: 10px; }
+
+/* ===== Karty zápasů podle vzoru CL (barvy zůstávají Chance: limetka + modrá) ===== */
+.zapasy-mrizka { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)) !important; gap: 10px !important; }
+.match-card.tipnuto::before { background: #9be02a !important; }
+.match-card.netipnuto::before { background: #2f63c0 !important; }
+.mr-bar { display: flex; height: 8px; border-radius: 100px; overflow: hidden; margin: 10px 0 4px; background: rgba(255,255,255,.06); }
+.mr-bar-popis { display: flex; justify-content: space-between; font-size: .62em; opacity: .6; font-weight: 700; }
+.mr-cas { font-size: .55em; opacity: .6; font-weight: 700; }
