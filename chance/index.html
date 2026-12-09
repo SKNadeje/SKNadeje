@@ -1,155 +1,419 @@
-<!DOCTYPE html>
-<html lang="cs">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chance liga · Tipovačka · Naděje</title>
-<link rel="icon" href="../logo-nadeje.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="chance.css">
-<link rel="stylesheet" href="cl-layout.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-</head>
-<body>
-<div class="wrap">
+// ============================================================
+// CHANCE-LIGA – Supabase Edge Function (ručně zadávané zápasy a výsledky)
+// Nasazení: Supabase → Edge Functions → Deploy new function → název "chance-liga"
+// Verify JWT: ZAPNUTO (tipovat smí jen přihlášení; čtení jde i s anon klíčem)
+// Secrety: žádné API klíče nejsou potřeba.
+// Volitelně Secret CHANCE_SEZONA (výchozí 2026).
+// Zápasy a výsledky zadává admin v admin.html → tabulka chance_zapasy.
+// Tabulka se počítá z dohraných zápasů (3 body za výhru, 1 za remízu).
+// ============================================================
+import { createClient } from "npm:@supabase/supabase-js@2";
 
-  <aside class="levy-panel">
-    <h1>Chance liga</h1>
-    <div class="sekce on" id="sekce-zebricek">
-      <div class="obsah" id="zebricek"><div class="prazdno">Načítám…</div></div>
-    </div>
-  </aside>
+const SEZONA = Number(Deno.env.get("CHANCE_SEZONA") ?? "2026");
+const HOTOVE = ["FT"];
 
-  <a class="zpet" href="welcome.html">← Welcome stránka</a>
+// DOČASNÉ: 16 týmů pro zobrazení tabulky. Příští sezónu upravíme.
+// Názvy musí být stejné jako v admin formuláři, jinak se tým objeví dvakrát.
+const TYMY = [
+  "FC Viktoria Plzeň", "FC Slovan Liberec", "FK Mladá Boleslav", "AC Sparta Praha",
+  "SK Slavia Praha", "SK Sigma Olomouc", "FK Jablonec", "Bohemians Praha 1905",
+  "FK Teplice", "FC Zbrojovka Brno", "FC Hradec Králové", "FK Pardubice",
+  "SK Artis Brno", "FC Baník Ostrava", "1.FC Slovácko", "FC Zlín",
+];
 
-  <div class="nav">
-    <button class="tady">⚽ Tipovačka</button>
-    <a href="profil.html" style="text-decoration:none;"><button>👤 Profil</button></a>
-    <a href="zebricek.html" style="text-decoration:none;"><button>🏆 Žebříček</button></a>
-    <a id="nav-admin" href="admin.html" style="display:none;text-decoration:none;"><button>🛠 Admin</button></a>
-    <a href="../hub.html" style="text-decoration:none;"><button>🏠 Hub</button></a>
-  </div>
+const admin = createClient(
+  Deno.env.get("SUPABASE_URL") ?? "",
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+);
 
-  <div class="stav" id="stav" style="text-align:center;font-size:.8rem;opacity:.7;margin-bottom:10px">Načítám…</div>
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+};
+const json = (obj: unknown, status = 200) =>
+  new Response(JSON.stringify(obj), {
+    status,
+    headers: { ...CORS, "Content-Type": "application/json" },
+  });
 
-  <div class="sekce on" id="sekce-tipy">
-    <div class="obsah" id="tip"><div class="prazdno">Načítám…</div></div>
-    <div class="prihlas-vyzva" id="prihlas-vyzva" style="display:none;"></div>
-  </div>
-
-  <aside class="pravy-panel">
-    <div class="sekce on" id="sekce-tabulka">
-      <h2 style="font-size:1rem;margin:0 0 10px">📊 Tabulka</h2>
-      <div class="obsah" id="tabulka"><div class="prazdno">Načítám…</div></div>
-    </div>
-    <div class="sekce on" id="sekce-kolo" style="margin-top:16px">
-      <h2 style="font-size:1rem;margin:0 0 10px">📅 Zápasy kola <span id="koloCislo"></span></h2>
-      <div class="obsah kolo-seznam" id="kolo"><div class="prazdno">Načítám…</div></div>
-    </div>
-  </aside>
-
-</div>
-
-<script src="chance-common.js"></script>
-<script>
-async function nacti() {
-  const j = await cGet('zapasy');
-  const stav = document.getElementById('stav');
-  if (!j.ok) { stav.innerHTML = `<span class="chyba">${cEsc(j.chyba || 'Data se nenačetla.')}</span>`; return; }
-  stav.textContent = 'Aktualizováno ' + new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
-  document.getElementById('koloCislo').textContent = j.tipovany ? `· ${j.tipovany.kolo}. kolo` : '';
-  vykresliTip(j);
-  vykresliTabulku(j.tabulka);
-  // zápasy kola = všechny zápasy stejného kola jako tipovaný
-  const kolo = j.tipovany ? j.tipovany.kolo : null;
-  vykresliKolo(kolo ? j.zapasy.filter(z => z.kolo === kolo) : []);
-  nactiZebricek();
-  setTimeout(nacti, 60000);
-}
-
-function vykresliTip(j) {
-  const box = document.getElementById('tip');
-  const z = j.tipovany;
-  const vyzva = document.getElementById('prihlas-vyzva');
-  if (!j.prihlasen) {
-    vyzva.style.display = 'block';
-    vyzva.innerHTML = 'Pro tipování se musíš přihlásit.<br><br><a href="profil.html">→ Přihlásit se</a>';
-  } else {
-    vyzva.style.display = 'none';
+class ChybaReq extends Error {
+  status: number;
+  constructor(msg: string, status = 400) {
+    super(msg);
+    this.status = status;
   }
-  if (!z) { box.innerHTML = '<div class="prazdno">Teď se netipuje žádný zápas.</div>'; return; }
-  const uzavreno = !z.otevreny;
-  const mujTip = j.mujTip;
-  let ovladani = '';
-  if (!j.prihlasen) {
-    ovladani = '';
-  } else if (uzavreno) {
-    ovladani = `<div class="uzavreno" style="text-align:center">Tipování je uzavřené.${mujTip ? ` Tvůj tip: ${mujTip.domaci}:${mujTip.hoste}` : ' Netipoval jsi.'}</div>`;
-  } else {
-    ovladani = `<div class="tip-inputy">
-        <input type="number" min="0" max="30" id="tipDom" value="${mujTip ? mujTip.domaci : ''}">
-        <span>:</span>
-        <input type="number" min="0" max="30" id="tipHos" value="${mujTip ? mujTip.hoste : ''}">
-      </div>
-      <div style="text-align:center"><button class="btn" onclick="uloz('${cEsc(z.id)}')">${mujTip ? 'Změnit tip' : 'Uložit tip'}</button></div>
-      <div class="zprava" id="tipZprava" style="text-align:center"></div>`;
+}
+
+function over(res: { error: { message: string } | null }) {
+  if (res.error) throw new Error(res.error.message);
+}
+
+// ---------- zápasy z databáze ----------
+function zapasJson(r: any) {
+  const hotovo = r.skore_domaci != null && r.skore_hoste != null;
+  return {
+    id: String(r.id),
+    kolo: r.kolo as number,
+    datum: r.datum as string,
+    stav: hotovo ? "FT" : "NS",
+    domaci: r.domaci as string,
+    hoste: r.hoste as string,
+    skore: hotovo ? { domaci: r.skore_domaci as number, hoste: r.skore_hoste as number } : null,
+    // tipovat jde jen u zápasu bez výsledku, který ještě nezačal
+    otevreny: !hotovo && new Date(r.datum).getTime() > Date.now(),
+  };
+}
+
+async function nactiZapasy() {
+  const { data, error } = await admin
+    .from("chance_zapasy")
+    .select("id,kolo,datum,domaci,hoste,skore_domaci,skore_hoste")
+    .eq("sezona", SEZONA)
+    .order("kolo", { ascending: true })
+    .order("datum", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(zapasJson);
+}
+
+// ---------- tabulka spočítaná z dohraných zápasů ----------
+function tabulka(zapasy: any[]) {
+  type Radek = {
+    tym: string; zapasy: number; vyhry: number; remizy: number; prohry: number;
+    gf: number; ga: number; body: number;
+  };
+  const t = new Map<string, Radek>();
+  const radek = (tym: string): Radek => {
+    let r = t.get(tym);
+    if (!r) {
+      r = { tym, zapasy: 0, vyhry: 0, remizy: 0, prohry: 0, gf: 0, ga: 0, body: 0 };
+      t.set(tym, r);
+    }
+    return r;
+  };
+
+  // nejdřív všechny týmy, aby se objevily i bez odehraného zápasu
+  for (const tym of TYMY) radek(tym);
+  for (const z of zapasy) { radek(z.domaci); radek(z.hoste); }
+
+  for (const z of zapasy) {
+    if (!z.skore) continue;
+    const d = radek(z.domaci);
+    const h = radek(z.hoste);
+    const sd: number = z.skore.domaci;
+    const sh: number = z.skore.hoste;
+    d.zapasy++; h.zapasy++;
+    d.gf += sd; d.ga += sh;
+    h.gf += sh; h.ga += sd;
+    if (sd > sh) { d.vyhry++; h.prohry++; d.body += 3; }
+    else if (sd < sh) { h.vyhry++; d.prohry++; h.body += 3; }
+    else { d.remizy++; h.remizy++; d.body++; h.body++; }
   }
-  box.innerHTML = `
-    <div class="tip-zapas">
-      <div class="tym"><span>${cEsc(z.domaci)}</span></div>
-      <div class="vs">VS<br><small>${cEsc(cDatum(z.datum))}</small></div>
-      <div class="tym"><span>${cEsc(z.hoste)}</span></div>
-    </div>
-    ${ovladani}`;
+
+  return [...t.values()]
+    .sort((a, b) =>
+      b.body - a.body ||
+      (b.gf - b.ga) - (a.gf - a.ga) ||
+      b.gf - a.gf ||
+      a.tym.localeCompare(b.tym, "cs"))
+    .map((r, i) => ({
+      pozice: i + 1,
+      tym: r.tym,
+      zapasy: r.zapasy,
+      vyhry: r.vyhry,
+      remizy: r.remizy,
+      prohry: r.prohry,
+      skore: `${r.gf}:${r.ga}`,
+      body: r.body,
+    }));
 }
 
-async function uloz(zapasId) {
-  const dom = document.getElementById('tipDom').value;
-  const hos = document.getElementById('tipHos').value;
-  const z = document.getElementById('tipZprava');
-  const j = await cPost({ akce: 'tip', zapas_id: zapasId, domaci: dom, hoste: hos });
-  z.className = 'zprava ' + (j.ok ? 'ok' : 'bad');
-  z.textContent = j.ok ? 'Tip je uložený.' : (j.chyba || 'Něco se pokazilo.');
-  if (j.ok) nacti();
+// ---------- bodování: 3 přesný výsledek, 1 správný trend, 0 jinak ----------
+function bodyZaTip(
+  tip: { domaci: number; hoste: number },
+  skore: { domaci: number | null; hoste: number | null } | null,
+) {
+  if (!skore || skore.domaci == null || skore.hoste == null) return 0;
+  if (tip.domaci === skore.domaci && tip.hoste === skore.hoste) return 3;
+  if (Math.sign(tip.domaci - tip.hoste) === Math.sign(skore.domaci - skore.hoste)) return 1;
+  return 0;
 }
 
-function vykresliTabulku(radky) {
-  const box = document.getElementById('tabulka');
-  if (!radky || !radky.length) { box.innerHTML = '<div class="prazdno">Tabulka zatím není k dispozici.</div>'; return; }
-  box.innerHTML = `<table class="tabulka">
-    <thead><tr><th>#</th><th class="t">Tým</th><th class="num">Z</th><th class="num">Sk</th><th class="num">B</th></tr></thead>
-    <tbody>${radky.map(r => `<tr>
-      <td>${r.pozice}</td>
-      <td class="t">${cEsc(r.tym)}</td>
-      <td class="num">${r.zapasy}</td>
-      <td class="num">${cEsc(r.skore)}</td>
-      <td class="num"><b>${r.body}</b></td></tr>`).join('')}</tbody></table>`;
+// ---------- který zápas se tipuje ----------
+// Admin může nastavit ručně (chance_nastaveni.klic = 'tipovany_zapas').
+// Jinak se bere nejbližší otevřený zápas (nejnižší kolo, pak nejdřívější výkop).
+async function tipovanyZapas(zapasy: any[]) {
+  const { data } = await admin
+    .from("chance_nastaveni")
+    .select("hodnota")
+    .eq("klic", "tipovany_zapas")
+    .maybeSingle();
+
+  if (data?.hodnota) {
+    const z = zapasy.find((x) => x.id === String(data.hodnota) && x.otevreny);
+    if (z) return z;
+  }
+  return zapasy.find((z) => z.otevreny) ?? null;
 }
 
-function vykresliKolo(zapasy) {
-  const box = document.getElementById('kolo');
-  if (!zapasy || !zapasy.length) { box.innerHTML = '<div class="prazdno">Žádné zápasy kola.</div>'; return; }
-  box.innerHTML = zapasy.map(z => `
-    <div class="polozka">
-      <span><b>${cEsc(z.domaci)} – ${cEsc(z.hoste)}</b><br><small>${cEsc(cDatum(z.datum))}</small></span>
-      <b>${z.skore ? z.skore.domaci + ':' + z.skore.hoste : '–'}</b>
-    </div>`).join('');
+// ---------- uživatel a admin ----------
+async function uzivatel(req: Request) {
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  if (!token) return null;
+  const { data, error } = await admin.auth.getUser(token);
+  if (error || !data?.user) return null;
+  return data.user;
 }
 
-async function nactiZebricek() {
-  const box = document.getElementById('zebricek');
-  const j = await cGet('zebricek');
-  if (!j.ok) { box.innerHTML = '<div class="prazdno">Žebříček se nepodařilo načíst.</div>'; return; }
-  if (!j.zebricek.length) { box.innerHTML = '<div class="prazdno">Zatím nikdo netipoval dohraný zápas.</div>'; return; }
-  const medaile = ['🥇', '🥈', '🥉'];
-  box.innerHTML = `<table class="tabulka"><thead><tr><th>#</th><th class="t">Hráč</th><th class="num">Body</th></tr></thead><tbody>
-    ${j.zebricek.map((r, i) => `<tr><td>${medaile[i] || (i + 1) + '.'}</td>
-      <td class="t">${cEsc(r.jmeno)}</td><td class="num"><b>${r.body}</b></td></tr>`).join('')}
-    </tbody></table>`;
+async function jeAdmin(id: string) {
+  const { data } = await admin
+    .from("chance_admin")
+    .select("user_id")
+    .eq("user_id", id)
+    .maybeSingle();
+  return !!data;
 }
 
-nacti();
-cUkazAdmina();
-</script>
-</body>
-</html>
+// ---------- žebříček (všichni, kdo tipovali) ----------
+async function zebricek(zapasy: any[]) {
+  const [tipyRes, profRes] = await Promise.all([
+    admin.from("chance_tipy").select("user_id,zapas_id,domaci,hoste"),
+    admin.from("chance_profily").select("user_id,jmeno"),
+  ]);
+  if (tipyRes.error) throw new Error(tipyRes.error.message);
+  if (profRes.error) throw new Error(profRes.error.message);
+
+  const jmena = new Map((profRes.data ?? []).map((p: any) => [p.user_id, p.jmeno]));
+  const zapById = new Map(zapasy.map((z) => [z.id, z]));
+  const suma = new Map<string, { jmeno: string; body: number; tipu: number; presne: number }>();
+
+  for (const t of tipyRes.data ?? []) {
+    const z = zapById.get(String(t.zapas_id));
+    if (!z || !HOTOVE.includes(z.stav)) continue;
+    const b = bodyZaTip({ domaci: t.domaci, hoste: t.hoste }, z.skore);
+    const s = suma.get(t.user_id) ?? {
+      jmeno: jmena.get(t.user_id) ?? "Hráč",
+      body: 0,
+      tipu: 0,
+      presne: 0,
+    };
+    s.body += b;
+    s.tipu += 1;
+    if (b === 3) s.presne += 1;
+    suma.set(t.user_id, s);
+  }
+
+  return [...suma.values()].sort(
+    (a, b) => b.body - a.body || b.presne - a.presne || a.jmeno.localeCompare(b.jmeno),
+  );
+}
+
+// ---------- profil uživatele ----------
+async function profil(userId: string, zapasy: any[]) {
+  const [profRes, tipyRes] = await Promise.all([
+    admin.from("chance_profily").select("jmeno").eq("user_id", userId).maybeSingle(),
+    admin.from("chance_tipy").select("zapas_id,domaci,hoste").eq("user_id", userId),
+  ]);
+  if (tipyRes.error) throw new Error(tipyRes.error.message);
+
+  const zapById = new Map(zapasy.map((z) => [z.id, z]));
+  const tipy = (tipyRes.data ?? [])
+    .map((t: any) => {
+      const z = zapById.get(String(t.zapas_id)) ?? null;
+      const body = z && HOTOVE.includes(z.stav) ? bodyZaTip(t, z.skore) : null;
+      return { zapas: z, tip: { domaci: t.domaci, hoste: t.hoste }, body };
+    })
+    .sort((a: any, b: any) => (b.zapas?.datum ?? "").localeCompare(a.zapas?.datum ?? ""));
+
+  return {
+    jmeno: profRes.data?.jmeno ?? null,
+    body: tipy.reduce((s: number, x: any) => s + (x.body ?? 0), 0),
+    tipu: tipy.length,
+    tipy,
+    admin: await jeAdmin(userId),
+  };
+}
+
+// ---------- HTTP handler ----------
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+
+  try {
+    const url = new URL(req.url);
+    const body: any = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+    const akce: string = body.akce ?? url.searchParams.get("akce") ?? "zapasy";
+    const user = await uzivatel(req);
+
+    // ----- veřejné čtení -----
+    if (akce === "zapasy") {
+      const zapasy = await nactiZapasy();
+      const tipovany = await tipovanyZapas(zapasy);
+
+      let mujTip = null;
+      if (user && tipovany) {
+        const { data } = await admin
+          .from("chance_tipy")
+          .select("domaci,hoste")
+          .eq("user_id", user.id)
+          .eq("zapas_id", tipovany.id)
+          .maybeSingle();
+        mujTip = data ?? null;
+      }
+
+      return json({
+        ok: true,
+        aktualizace: new Date().toISOString(),
+        tabulka: tabulka(zapasy),
+        zapasy,
+        tipovany,
+        mujTip,
+        prihlasen: !!user,
+      });
+    }
+
+    if (akce === "zebricek") {
+      const zapasy = await nactiZapasy();
+      return json({ ok: true, zebricek: await zebricek(zapasy) });
+    }
+
+    if (akce === "profil") {
+      if (!user) throw new ChybaReq("Nejsi přihlášen.", 401);
+      const zapasy = await nactiZapasy();
+      return json({ ok: true, ...(await profil(user.id, zapasy)) });
+    }
+
+    // ----- zápis: uživatel -----
+    if (akce === "jmeno") {
+      if (!user) throw new ChybaReq("Nejsi přihlášen.", 401);
+      const jmeno = String(body.jmeno ?? "").trim();
+      if (jmeno.length < 2 || jmeno.length > 30) {
+        throw new ChybaReq("Jméno musí mít 2 až 30 znaků.");
+      }
+      over(await admin.from("chance_profily").upsert(
+        { user_id: user.id, jmeno },
+        { onConflict: "user_id" },
+      ));
+      return json({ ok: true });
+    }
+
+    if (akce === "tip") {
+      if (!user) throw new ChybaReq("Nejsi přihlášen.", 401);
+
+      const zapasId = String(body.zapas_id ?? "");
+      const domaci = Number(body.domaci);
+      const hoste = Number(body.hoste);
+      if (!Number.isInteger(domaci) || !Number.isInteger(hoste) ||
+          domaci < 0 || hoste < 0 || domaci > 30 || hoste > 30) {
+        throw new ChybaReq("Tip musí být celé číslo 0 až 30.");
+      }
+
+      const zapasy = await nactiZapasy();
+      const tipovany = await tipovanyZapas(zapasy);
+      if (!tipovany || tipovany.id !== zapasId) {
+        throw new ChybaReq("Tenhle zápas se teď netipuje, nebo už začal.");
+      }
+
+      over(await admin.from("chance_tipy").upsert(
+        { user_id: user.id, zapas_id: zapasId, domaci, hoste },
+        { onConflict: "user_id,zapas_id" },
+      ));
+      return json({ ok: true });
+    }
+
+    // ----- admin -----
+    if (akce.startsWith("admin_")) {
+      if (!user) throw new ChybaReq("Nejsi přihlášen.", 401);
+      if (!(await jeAdmin(user.id))) throw new ChybaReq("Nemáš admin práva.", 403);
+
+      // seznam zápasů kola (bez kola = nejbližší kolo s otevřeným zápasem)
+      if (akce === "admin_zapasy") {
+        const zapasy = await nactiZapasy();
+        let kolo = Number(body.kolo);
+        if (!Number.isInteger(kolo)) {
+          const otevrene = zapasy.filter((z) => z.otevreny);
+          kolo = otevrene.length ? otevrene[0].kolo : (zapasy.at(-1)?.kolo ?? 1);
+        }
+        const tipovany = await tipovanyZapas(zapasy);
+        return json({
+          ok: true,
+          kolo,
+          zapasy: zapasy.filter((z) => z.kolo === kolo),
+          tipovany: tipovany?.id ?? null,
+        });
+      }
+
+      // přidání nebo úprava zápasu (body.id = úprava, bez id = nový)
+      if (akce === "admin_ulozit") {
+        const kolo = Number(body.kolo);
+        const datum = new Date(body.datum);
+        const domaci = String(body.domaci ?? "").trim();
+        const hoste = String(body.hoste ?? "").trim();
+        const prazdne = (v: unknown) => v === undefined || v === null || v === "";
+        const sd: number | null = prazdne(body.skore_domaci) ? null : Number(body.skore_domaci);
+        const sh: number | null = prazdne(body.skore_hoste) ? null : Number(body.skore_hoste);
+
+        if (!Number.isInteger(kolo) || kolo < 1 || kolo > 60) {
+          throw new ChybaReq("Kolo musí být číslo 1 až 60.");
+        }
+        if (isNaN(datum.getTime())) throw new ChybaReq("Neplatné datum a čas.");
+        if (!domaci || !hoste || domaci === hoste) {
+          throw new ChybaReq("Vyplň domácí a hosty (každý tým jinak).");
+        }
+        if ((sd === null) !== (sh === null)) {
+          throw new ChybaReq("Vyplň obě skóre, nebo žádné.");
+        }
+        if (sd !== null && sh !== null &&
+            (!Number.isInteger(sd) || !Number.isInteger(sh) ||
+             sd < 0 || sh < 0 || sd > 30 || sh > 30)) {
+          throw new ChybaReq("Skóre musí být celá čísla 0 až 30.");
+        }
+
+        const radek = {
+          sezona: SEZONA,
+          kolo,
+          datum: datum.toISOString(),
+          domaci,
+          hoste,
+          skore_domaci: sd,
+          skore_hoste: sh,
+        };
+
+        if (!prazdne(body.id)) {
+          over(await admin.from("chance_zapasy").update(radek).eq("id", Number(body.id)));
+        } else {
+          over(await admin.from("chance_zapasy").insert(radek));
+        }
+        return json({ ok: true });
+      }
+
+      if (akce === "admin_smazat") {
+        const id = Number(body.id);
+        if (!Number.isInteger(id)) throw new ChybaReq("Chybí id zápasu.");
+        over(await admin.from("chance_zapasy").delete().eq("id", id));
+        return json({ ok: true });
+      }
+
+      if (akce === "admin_tipovany") {
+        const zapasId = String(body.zapas_id ?? "");
+        if (!zapasId) throw new ChybaReq("Chybí zapas_id.");
+        over(await admin.from("chance_nastaveni").upsert(
+          { klic: "tipovany_zapas", hodnota: zapasId },
+          { onConflict: "klic" },
+        ));
+        return json({ ok: true });
+      }
+
+      if (akce === "admin_auto") {
+        over(await admin.from("chance_nastaveni").delete().eq("klic", "tipovany_zapas"));
+        return json({ ok: true });
+      }
+
+      throw new ChybaReq("Neznámá admin akce.");
+    }
+
+    throw new ChybaReq("Neznámá akce.");
+  } catch (e) {
+    const status = e instanceof ChybaReq ? e.status : 500;
+    return json({ ok: false, chyba: String((e as any)?.message ?? e) }, status);
+  }
+});
