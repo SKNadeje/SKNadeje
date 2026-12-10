@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sezónní tip · Chance liga</title>
+<link rel="icon" href="../logo-nadeje.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="chance-common.js?v=6"></script>
+<style>
+:root { --fial: #9be02a; --fial-rgb: 155,224,42; --gold: #d4af37; --text: #eef6ff; --text-rgb: 238,246,255; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: var(--text);
+  background: radial-gradient(ellipse at top, #0f2d63 0%, #071a40 75%);
+  padding: 24px 14px 60px;
+}
+.obal { max-width: 620px; margin: 0 auto; }
+.zpet { color: rgba(var(--text-rgb),.6); text-decoration: none; font-size: .78rem; }
+.zpet:hover { color: var(--fial); }
+h1 { font-size: 1.6rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1.5px; color: var(--fial); margin: 14px 0 4px; }
+.podtitul { font-size: .82rem; opacity: .7; margin-bottom: 16px; line-height: 1.5; }
+.panel {
+  background: rgba(var(--fial-rgb),.05); border: 1px solid rgba(var(--fial-rgb),.25);
+  border-radius: 16px; padding: 16px; margin-bottom: 16px;
+}
+.panel h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold); margin: 0 0 12px; }
+.odpocet { font-weight: 800; color: var(--fial); }
+.stav { display: inline-block; font-size: .72rem; font-weight: 800; padding: 5px 12px; border-radius: 100px; border: 1px solid rgba(var(--fial-rgb),.4); color: var(--fial); }
+.stav.zavreno { color: #ffb4b4; border-color: rgba(255,120,120,.5); }
+.radek {
+  display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 10px; background: rgba(15,45,99,.55);
+  border: 1px solid rgba(155,224,42,.12); margin-bottom: 6px;
+}
+.radek .poz { font-weight: 900; color: var(--fial); text-align: center; }
+.radek .tym { display: flex; align-items: center; font-weight: 700; font-size: .92rem; }
+.sipky { display: flex; gap: 4px; }
+.sipky button {
+  width: 30px; height: 28px; border-radius: 8px; border: 1px solid rgba(var(--fial-rgb),.4);
+  background: rgba(var(--fial-rgb),.08); color: var(--text); cursor: pointer; font-size: .8rem;
+}
+.sipky button:disabled { opacity: .25; cursor: default; }
+.tlacitko {
+  display: inline-block; margin-top: 10px; padding: 12px 22px; border-radius: 10px; border: none;
+  background: linear-gradient(135deg, var(--fial), #5f9e12); color: #0f2d63;
+  font-weight: 900; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; font-family: inherit;
+}
+.tlacitko:disabled { opacity: .4; cursor: default; }
+.zprava { margin-top: 10px; font-size: .82rem; min-height: 1.2em; }
+.zprava.chyba { color: #ffb4b4; }
+.zprava.ok { color: var(--fial); }
+.tabulka-tipu { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.tabulka-tipu td { padding: 7px 4px; border-bottom: 1px solid rgba(var(--fial-rgb),.12); }
+.tabulka-tipu td.b { text-align: right; font-weight: 800; color: var(--fial); }
+.vstup-admin input[type="datetime-local"] {
+  background: #0f2d63; color: var(--text); border: 1px solid rgba(var(--fial-rgb),.4);
+  border-radius: 8px; padding: 9px; font-family: inherit; font-size: .9rem;
+}
+.klub-znak { margin-right: 8px; }
+</style>
+</head>
+<body>
+<div class="obal">
+  <a class="zpet" href="index.html">← Zpět na tipovačku</a>
+  <h1>Sezónní tip</h1>
+  <div class="podtitul">Seřaď týmy do konečného pořadí tabulky. Za každý tým dostaneš body podle toho, jak blízko jsi trefil jeho místo. Tip jde změnit jen do uzávěrky.</div>
+
+  <div class="panel" id="stavPanel">
+    <div id="info">Načítám…</div>
+  </div>
+
+  <div class="panel" id="mojePanel" style="display:none;">
+    <h2 id="mojeNadpis">Tvoje pořadí</h2>
+    <div id="mojeSeznam"></div>
+    <button class="tlacitko" id="ulozitBtn" onclick="ulozTip()">Uložit můj tip</button>
+    <div class="zprava" id="zpravaTip"></div>
+  </div>
+
+  <div class="panel" id="vysledekPanel" style="display:none;">
+    <h2>Konečné pořadí</h2>
+    <div id="vysledekSeznam"></div>
+  </div>
+
+  <div class="panel" id="tipyPanel" style="display:none;">
+    <h2>Tipy hráčů</h2>
+    <table class="tabulka-tipu" id="tipyTabulka"></table>
+  </div>
+
+  <div class="panel vstup-admin" id="adminPanel" style="display:none;">
+    <h2>Admin · sezónní tip</h2>
+    <div style="font-size:.82rem; margin-bottom:6px;">Uzávěrka (místní čas)</div>
+    <input type="datetime-local" id="uzaverkaInput">
+    <div><button class="tlacitko" onclick="ulozUzaverku()">Uložit uzávěrku</button></div>
+    <div class="zprava" id="zpravaUzaverka"></div>
+
+    <div style="font-size:.82rem; margin:18px 0 6px;">Konečné pořadí tabulky (po skončení sezóny)</div>
+    <div id="adminVysledekSeznam"></div>
+    <button class="tlacitko" onclick="ulozVysledek()">Uložit konečné pořadí</button>
+    <button class="tlacitko" style="background:none; color:var(--text); border:1px solid rgba(var(--fial-rgb),.4); margin-left:6px;" onclick="smazVysledek()">Smazat pořadí</button>
+    <div class="zprava" id="zpravaVysledek"></div>
+  </div>
+</div>
+
+<script>
+let stav = null;
+let tip = [];        // pořadí, které hráč upravuje
+let vys = [];       // konečné pořadí, které admin upravuje
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+
+function naLokalni(iso) {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function seznamHtml(pole, kdo, povoleno) {
+  return pole.map((tym, i) => `
+    <div class="radek">
+      <div class="poz">${i + 1}.</div>
+      <div class="tym">${typeof klubLogo === 'function' ? klubLogo(tym) : ''}${cEsc(tym)}</div>
+      <div class="sipky">
+        <button ${!povoleno || i === 0 ? 'disabled' : ''} onclick="posun('${kdo}', ${i}, -1)">▲</button>
+        <button ${!povoleno || i === pole.length - 1 ? 'disabled' : ''} onclick="posun('${kdo}', ${i}, 1)">▼</button>
+      </div>
+    </div>`).join('');
+}
+
+function posun(kdo, i, smer) {
+  const pole = kdo === 'tip' ? tip : vys;
+  const j = i + smer;
+  if (j < 0 || j >= pole.length) return;
+  [pole[i], pole[j]] = [pole[j], pole[i]];
+  vykresli();
+}
+
+function vykresliStav() {
+  if (!stav.uzaverka) {
+    $('info').innerHTML = `<span class="stav zavreno">Tipování není otevřené</span><div style="margin-top:8px; font-size:.84rem;">Admin ještě nenastavil uzávěrku.</div>`;
+  } else if (stav.otevreno) {
+    $('info').innerHTML = `<span class="stav">Otevřeno</span>
+      <div style="margin-top:8px; font-size:.84rem;">Uzávěrka: <b>${cEsc(cDatum(stav.uzaverka))}</b> · zbývá <span class="odpocet" id="odpocet"></span></div>`;
+  } else {
+    $('info').innerHTML = `<span class="stav zavreno">Uzavřeno</span>
+      <div style="margin-top:8px; font-size:.84rem;">Uzávěrka proběhla ${cEsc(cDatum(stav.uzaverka))}.</div>`;
+  }
+}
+
+function aktualizujOdpocet() {
+  const el = $('odpocet');
+  if (!el || !stav || !stav.uzaverka) return;
+  const zbyva = Date.parse(stav.uzaverka) - Date.now();
+  if (zbyva <= 0) { stav.otevreno = false; stav.uzavreno = true; vykresli(); return; }
+  const d = Math.floor(zbyva / 86400000), h = Math.floor(zbyva % 86400000 / 3600000);
+  const m = Math.floor(zbyva % 3600000 / 60000), s = Math.floor(zbyva % 60000 / 1000);
+  el.textContent = `${d} d ${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+function vykresli() {
+  vykresliStav();
+  const muzuTipovat = stav.otevreno && stav.prihlasen;
+
+  // tvůj tip
+  $('mojePanel').style.display = '';
+  $('mojeNadpis').textContent = muzuTipovat ? 'Tvoje pořadí (uprav šipkami)' : 'Tvoje pořadí';
+  $('mojeSeznam').innerHTML = seznamHtml(tip, 'tip', muzuTipovat);
+  $('ulozitBtn').style.display = muzuTipovat ? '' : 'none';
+  $('ulozitBtn').disabled = !muzuTipovat;
+  if (!stav.prihlasen) $('zpravaTip').innerHTML = 'Pro tipování se přihlas v tipovačce.';
+  if (stav.prihlasen && !stav.otevreno) $('zpravaTip').innerHTML = '';
+
+  // konečné pořadí
+  if (stav.vysledek) {
+    $('vysledekPanel').style.display = '';
+    $('vysledekSeznam').innerHTML = seznamHtml(stav.vysledek, 'vys-ro', false);
+  } else {
+    $('vysledekPanel').style.display = 'none';
+  }
+
+  // tipy ostatních (po uzávěrce nebo po zadání výsledku)
+  if (stav.tipy && stav.tipy.length) {
+    $('tipyPanel').style.display = '';
+    $('tipyTabulka').innerHTML = stav.tipy.map(t => `
+      <tr><td>${cEsc(t.jmeno)}</td>${t.body != null ? `<td class="b">${t.body} b.</td>` : ''}</tr>`).join('');
+  } else {
+    $('tipyPanel').style.display = 'none';
+  }
+
+  // admin
+  $('adminPanel').style.display = stav.admin ? '' : 'none';
+  if (stav.admin) {
+    $('adminVysledekSeznam').innerHTML = seznamHtml(vys, 'vys', true);
+  }
+}
+
+async function nacti() {
+  const j = await cGet('sezona');
+  if (!j.ok) {
+    $('info').innerHTML = `<div class="zprava chyba">${cEsc(j.chyba || 'Nepodařilo se načíst.')}</div>`;
+    return;
+  }
+  stav = j;
+  tip = j.mujTip ? [...j.mujTip] : [...j.tymy];
+  vys = j.vysledek ? [...j.vysledek] : [...j.tymy];
+  if (j.admin && j.uzaverka && !$('uzaverkaInput').value) {
+    $('uzaverkaInput').value = naLokalni(j.uzaverka);
+  }
+  vykresli();
+  aktualizujOdpocet();
+}
+
+async function ulozTip() {
+  $('zpravaTip').className = 'zprava';
+  $('zpravaTip').textContent = 'Ukládám…';
+  const j = await cPost({ akce: 'sezona_ulozit', poradi: tip });
+  if (j.ok) {
+    $('zpravaTip').className = 'zprava ok';
+    $('zpravaTip').textContent = 'Tip je uložen. Můžeš ho změnit až do uzávěrky.';
+  } else {
+    $('zpravaTip').className = 'zprava chyba';
+    $('zpravaTip').textContent = j.chyba || 'Uložení se nepodařilo.';
+  }
+}
+
+async function ulozUzaverku() {
+  const hodnota = $('uzaverkaInput').value;
+  const iso = hodnota ? new Date(hodnota).toISOString() : '';
+  const j = await cPost({ akce: 'admin_sezona_nastav', uzaverka: iso });
+  $('zpravaUzaverka').className = j.ok ? 'zprava ok' : 'zprava chyba';
+  $('zpravaUzaverka').textContent = j.ok ? 'Uzávěrka uložena.' : (j.chyba || 'Chyba.');
+  if (j.ok) nacti();
+}
+
+async function ulozVysledek() {
+  const j = await cPost({ akce: 'admin_sezona_nastav', vysledek: vys });
+  $('zpravaVysledek').className = j.ok ? 'zprava ok' : 'zprava chyba';
+  $('zpravaVysledek').textContent = j.ok ? 'Konečné pořadí uloženo. Body se propíšou do žebříčku.' : (j.chyba || 'Chyba.');
+  if (j.ok) nacti();
+}
+
+async function smazVysledek() {
+  if (!confirm('Opravdu smazat konečné pořadí? Body ze sezónního tipu zmizí ze žebříčku.')) return;
+  const j = await cPost({ akce: 'admin_sezona_nastav', vysledek: null });
+  $('zpravaVysledek').className = j.ok ? 'zprava ok' : 'zprava chyba';
+  $('zpravaVysledek').textContent = j.ok ? 'Konečné pořadí smazáno.' : (j.chyba || 'Chyba.');
+  if (j.ok) nacti();
+}
+
+nacti();
+setInterval(aktualizujOdpocet, 1000);
+// Pozor: žádné automatické znovunačítání – přepsalo by pořadí, které hráč právě upravuje.
+</script>
+</body>
+</html>
