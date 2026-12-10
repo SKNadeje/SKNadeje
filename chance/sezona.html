@@ -66,6 +66,8 @@ h1 { font-size: 1.6rem; font-weight: 900; text-transform: uppercase; letter-spac
 }
 .klub-znak img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0f2d63; }
 .radek .tym { min-width: 0; }
+.uchop { touch-action: none; cursor: grab; padding: 0 6px; font-size: 1.05rem; opacity: .6; user-select: none; color: var(--fial); }
+.uchop:active { cursor: grabbing; opacity: 1; }
 .radek .tym span.nazev { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 420px) {
   .radek { grid-template-columns: 26px 1fr auto; padding: 7px 8px; }
@@ -130,15 +132,42 @@ function naLokalni(iso) {
 
 function seznamHtml(pole, kdo, povoleno) {
   return pole.map((tym, i) => `
-    <div class="radek">
+    <div class="radek" data-kdo="${kdo}" data-tym="${cEsc(tym)}">
       <div class="poz">${i + 1}.</div>
-      <div class="tym">${typeof klubLogo === 'function' ? klubLogo(tym) : ''}${cEsc(tym)}</div>
+      <div class="tym">${typeof klubLogo === 'function' ? klubLogo(tym) : ''}<span class="nazev">${cEsc(tym)}</span></div>
       <div class="sipky">
+        ${povoleno ? '<span class="uchop" title="Chyť a přesuň">⋮⋮</span>' : ''}
         <button ${!povoleno || i === 0 ? 'disabled' : ''} onclick="posun('${kdo}', ${i}, -1)">▲</button>
         <button ${!povoleno || i === pole.length - 1 ? 'disabled' : ''} onclick="posun('${kdo}', ${i}, 1)">▼</button>
       </div>
     </div>`).join('');
 }
+
+// Přetažení myší i prstem: chytni ⋮⋮ a přesuň řádek nahoru nebo dolů
+let tazeni = null;
+document.addEventListener('pointerdown', e => {
+  const u = e.target.closest('.uchop');
+  if (!u) return;
+  const r = u.closest('.radek');
+  tazeni = { kdo: r.dataset.kdo, tym: r.dataset.tym };
+  e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!tazeni) return;
+  const pole = tazeni.kdo === 'tip' ? tip : vys;
+  const rady = [...document.querySelectorAll(`.radek[data-kdo="${tazeni.kdo}"]`)];
+  if (!rady.length) return;
+  let cil = rady.findIndex(r => e.clientY < r.getBoundingClientRect().top + r.offsetHeight / 2);
+  if (cil < 0) cil = rady.length - 1;
+  const odkud = pole.indexOf(tazeni.tym);
+  if (odkud < 0 || cil === odkud) return;
+  pole.splice(odkud, 1);
+  pole.splice(cil, 0, tazeni.tym);
+  vykresli();
+});
+function ukonciTazeni() { tazeni = null; }
+document.addEventListener('pointerup', ukonciTazeni);
+document.addEventListener('pointercancel', ukonciTazeni);
 
 function posun(kdo, i, smer) {
   const pole = kdo === 'tip' ? tip : vys;
