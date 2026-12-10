@@ -1,6 +1,6 @@
 /* Společné části pro Chance ligu. Doplň jen ANON_KLIC (Supabase → Project Settings → API → anon public). */
 const CL_SB_URL = 'https://vlabocwezmpwnxrwxihs.supabase.co';
-const CL_SB_KLIC = 'SEM_VLOZ_ANON_KLIC';
+const CL_SB_KLIC = 'sb_publishable_H9egZ3Rrq5LYi02NxpvjCQ_xDXOQP4X';
 const CL_FN_URL = CL_SB_URL + '/functions/v1/chance-liga';
 
 const sb = window.supabase.createClient(CL_SB_URL, CL_SB_KLIC);
@@ -15,7 +15,10 @@ async function cHlavicky() {
 }
 
 async function cGet(akce, extra = {}) {
-  const r = await fetch(CL_FN_URL + '?' + new URLSearchParams({ akce, ...extra }), { headers: await cHlavicky() });
+  // Veřejné čtení posílá jen anon klíč, aby se neposílal případně prošlý přihlašovací token (ten dával 401)
+  const r = await fetch(CL_FN_URL + '?' + new URLSearchParams({ akce, ...extra }), {
+    headers: { apikey: CL_SB_KLIC, Authorization: 'Bearer ' + CL_SB_KLIC },
+  });
   return r.json();
 }
 
