@@ -302,5 +302,17 @@ sb.channel('chance-zapasy')
   .on('postgres_changes', { event: '*', schema: 'public', table: 'chance_zapasy' }, naplanujNacteni)
   .subscribe();
 </script>
+<script src="../chat.js"></script>
+<script>
+// Chat jako v CL: zprávy v tabulce chance_chat, jméno z chance_profily
+inicializujChat({
+  klient: sb,
+  tabulka: 'chance_chat',
+  soutez: 'chance',
+  barva: 'var(--fial)',
+  reakce: 'chance_chat_reakce',
+  jmenaTabulka: 'chance_profily'
+});
+</script>
 </body>
 </html>
