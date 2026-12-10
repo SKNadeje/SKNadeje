@@ -7,7 +7,7 @@
 <link rel="icon" href="../logo-nadeje.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="chance-common.js?v=7"></script>
+<script src="chance-common.js?v=6"></script>
 <style>
 :root { --fial: #9be02a; --fial-rgb: 155,224,42; --gold: #d4af37; --text: #eef6ff; --text-rgb: 238,246,255; }
 * { box-sizing: border-box; }
@@ -58,7 +58,20 @@ h1 { font-size: 1.6rem; font-weight: 900; text-transform: uppercase; letter-spac
   background: #0f2d63; color: var(--text); border: 1px solid rgba(var(--fial-rgb),.4);
   border-radius: 8px; padding: 9px; font-family: inherit; font-size: .9rem;
 }
-.klub-znak { margin-right: 8px; }
+.klub-znak {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; margin-right: 10px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+  background: rgba(155,224,42,.16); border: 1px solid rgba(155,224,42,.35);
+  font-size: .72rem; font-weight: 800; color: var(--fial);
+}
+.klub-znak img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0f2d63; }
+.radek .tym { min-width: 0; }
+.radek .tym span.nazev { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 420px) {
+  .radek { grid-template-columns: 26px 1fr auto; padding: 7px 8px; }
+  .klub-znak { width: 26px; height: 26px; margin-right: 8px; }
+  .radek .tym { font-size: .84rem; }
+}
 </style>
 </head>
 <body>
