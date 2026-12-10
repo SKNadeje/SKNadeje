@@ -65,7 +65,7 @@ h1 {
 .info-pasek { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
 .info-pasek span { font-size: .66rem; font-weight: 800; letter-spacing: .5px; background: rgba(var(--fial-rgb),.1); border: 1px solid rgba(var(--fial-rgb),.35); color: var(--fial); padding: 5px 12px; border-radius: 100px; }
 
-.hlaska { font-size: .86rem; line-height: 1.6; color: var(--text); padding: 0 6px; margin-bottom: 26px; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+.hlaska { font-size: .86rem; line-height: 1.6; color: var(--text); padding: 0 6px; margin-bottom: 26px; min-height: 60px; display: block; text-align: center; max-width: 480px; margin-left: auto; margin-right: auto; }
 .hlaska b { color: var(--gold); font-weight: 800; }
 
 /* vstupní tlačítko s rotujícím rámečkem (jako v CL) */
@@ -116,7 +116,7 @@ h1 {
     <span>📊 Tabulka</span>
     <span>🏆 Žebříček</span>
   </div>
-  <div class="hlaska" id="hlaska">Tipuj vždy jeden zápas kola. Přesný výsledek je <b>3 body</b>, správný typ <b>1 bod</b>.</div>
+  <div class="hlaska" id="hlaska">Tipuj jeden zápas kola (přesný výsledek <b>3 body</b>, správný typ <b>1 bod</b>) a seřaď tabulku v sezónním tipu. Zatím hrajeme bez peněz, zkoušej a piš nápady.</div>
   <span class="vstup-wrap"><a class="vstup" href="index.html">⚽ Vstoupit</a></span><br>
   <button class="pravidla-btn" onclick="otevriPravidla()">📋 Pravidla a informace</button>
 </div>
@@ -133,14 +133,23 @@ h1 {
       <div class="pr-radek"><span>Jinak</span><b>0 b.</b></div>
     </div>
     <div class="pr-sekce">
-      <h3>Tabulka</h3>
-      <p>Tabulka ligy: výhra 3 b., remíza 1 b., prohra 0 b. Počítá se z dohraných zápasů.</p>
+      <h3>Sezónní tip (pořadí tabulky)</h3>
+      <div class="pr-radek"><span>Tým na přesném místě</span><b>3 b.</b></div>
+      <div class="pr-radek"><span>Tým o 1 místo vedle</span><b>2 b.</b></div>
+      <div class="pr-radek"><span>Tým o 2 místa vedle</span><b>1 b.</b></div>
+      <div class="pr-radek"><span>Dál</span><b>0 b.</b></div>
+      <p>Maximum je 48 bodů. Body se připočtou do žebříčku po skončení sezóny. Tip jde změnit do uzávěrky.</p>
+    </div>
+    <div class="pr-sekce">
+      <h3>Tabulka ligy</h3>
+      <p>Výhra 3 b., remíza 1 b., prohra 0 b. Počítá se z dohraných zápasů.</p>
     </div>
     <div class="pr-sekce">
       <h3>Informace</h3>
       <ul>
-        <li>Před začátkem sezóny přibude i tipování tabulky.</li>
         <li>Živé výsledky se doplňují automaticky, konečný výsledek potvrzuje admin.</li>
+        <li>V chatu si můžete psát a reagovat na zprávy. Zapnout upozornění můžete v hubu.</li>
+        <li>Zatím se hraje bez peněz: slouží ke zkoušení a k nápadům. Soutěž za peníze začne až od příští sezóny.</li>
       </ul>
     </div>
     <button class="pravidla-btn" style="width:100%; justify-content:center; margin-top:20px;" onclick="zavriPravidla()">Rozumím, jdeme na to ⭐</button>
