@@ -33,7 +33,8 @@ async function zjistiUzivatele() {
     const { data: { session } } = await _chat.klient.auth.getSession();
     if (!session?.user) return;
     _chat.mojeId = session.user.id;
-    const { data: h } = await _chat.klient.from('hraci').select('jmeno').eq('user_id', _chat.mojeId).maybeSingle();
+    // jmenaTabulka: volitelné (výchozí 'hraci'); Chance posílá 'chance_profily', aby se bral její nick
+    const { data: h } = await _chat.klient.from(_chat.jmenaTabulka || 'hraci').select('jmeno').eq('user_id', _chat.mojeId).maybeSingle();
     _chat.mojeJmeno = h?.jmeno || session.user.email.split('@')[0];
 }
 
