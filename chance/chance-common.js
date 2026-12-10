@@ -15,10 +15,13 @@ async function cHlavicky() {
 }
 
 async function cGet(akce, extra = {}) {
-  // Veřejné čtení posílá jen anon klíč, aby se neposílal případně prošlý přihlašovací token (ten dával 401)
-  const r = await fetch(CL_FN_URL + '?' + new URLSearchParams({ akce, ...extra }), {
-    headers: { apikey: CL_SB_KLIC, Authorization: 'Bearer ' + CL_SB_KLIC },
-  });
+  // Posíláme přihlašovací token, aby server poznal přihlášeného hráče (mujTip, prihlasen).
+  // Když token neprojde (401, např. prošlý), zkusíme znovu jen s anon klíčem.
+  const url = CL_FN_URL + '?' + new URLSearchParams({ akce, ...extra });
+  let r = await fetch(url, { headers: await cHlavicky() });
+  if (r.status === 401) {
+    r = await fetch(url, { headers: { apikey: CL_SB_KLIC, Authorization: 'Bearer ' + CL_SB_KLIC } });
+  }
   return r.json();
 }
 
