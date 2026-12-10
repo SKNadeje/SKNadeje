@@ -26,6 +26,7 @@
     <button class="tady">⚽ Tipovačka</button>
     <a href="profil.html" style="text-decoration:none;"><button>👤 Profil</button></a>
     <a href="zebricek.html" style="text-decoration:none;"><button>🏆 Žebříček</button></a>
+    <a href="sezona.html" style="text-decoration:none;"><button>🗓 Sezónní tip</button></a>
     <a id="nav-admin" href="admin.html" style="display:none;text-decoration:none;"><button>🛠 Admin</button></a>
     <a href="../hub.html" style="text-decoration:none;"><button>🏠 Hub</button></a>
   </div>
@@ -50,7 +51,7 @@
 
 </div>
 
-<script src="chance-common.js?v=7"></script>
+<script src="chance-common.js?v=6"></script>
 <script>
 let posledni = null;
 
@@ -66,7 +67,9 @@ async function nacti() {
   vykresliKolo(j);
   vykresliTabulku(j.tabulka);
   nactiZebricek();
-  setTimeout(nacti, 60000);
+  // záloha pro případ, že spojení v reálném čase vypadne (jen jeden časovač, aby se nekupil)
+  clearTimeout(window._nactiZaloha);
+  window._nactiZaloha = setTimeout(nacti, 300000);
 }
 
 function vykresliOznameni(seznam) {
@@ -287,6 +290,17 @@ async function nactiZebricek() {
 cUkazAdmina();
 cTemaEfekty();
 nacti();
+
+// Živé aktualizace: když admin změní zápas nebo výsledek, stránka se obnoví sama.
+// Změny se sloučí do jedné obnovy (kvůli více řádkům najednou).
+let _nactiCasovac = null;
+function naplanujNacteni() {
+  clearTimeout(_nactiCasovac);
+  _nactiCasovac = setTimeout(nacti, 400);
+}
+sb.channel('chance-zapasy')
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'chance_zapasy' }, naplanujNacteni)
+  .subscribe();
 </script>
 </body>
 </html>
