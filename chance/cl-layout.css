@@ -1170,3 +1170,11 @@ body::before {
   .mr-center { min-width: 84px; }
   .mr-side.host .mr-name { justify-content: flex-end; text-align: right; }
 }
+
+/* ===== v12: odložený zápas a úzký střed karty na mobilu ===== */
+.mr-faze.odlozeno { color: #ffd166 !important; font-weight: 800; white-space: normal; }
+@media (max-width: 640px) {
+  .mr-center { max-width: 96px; }
+  .mr-center .mr-faze { font-size: .6rem !important; letter-spacing: .3px; }
+  .mr-center .mr-cas { font-size: .6rem; }
+}
