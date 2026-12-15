@@ -1155,3 +1155,18 @@ body > .wrap { position: relative; z-index: 1; }
 body::before {
   background: url("chance_trophy.png") center 52% / min(62vmin, 560px) no-repeat;
 }
+
+/* ===== v11: světlé podklady u log (tmavá loga jsou vidět), širší karty a celé názvy na mobilu ===== */
+.klub-znak { background: #ffffff !important; border: 1px solid rgba(155,224,42,.6) !important; color: #0f2d63 !important; }
+.klub-znak img { background: #ffffff !important; padding: 2px; }
+.mr-name { display: block !important; -webkit-line-clamp: unset !important; -webkit-box-orient: initial !important; overflow: visible !important; text-overflow: clip !important; white-space: normal !important; line-height: 1.15; }
+.mr-name .klub-znak { vertical-align: middle; }
+@media (max-width: 640px) {
+  .zapasy-mrizka { gap: 8px !important; }
+  .match-card { padding: 10px 10px 10px !important; }
+  .match-card .mr { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) !important; gap: 6px !important; }
+  .mr-name { font-size: .92rem !important; }
+  .mr-name .klub-znak { width: 26px !important; height: 26px !important; margin-right: 4px !important; }
+  .mr-center { min-width: 84px; }
+  .mr-side.host .mr-name { justify-content: flex-end; text-align: right; }
+}
