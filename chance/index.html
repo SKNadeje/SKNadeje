@@ -87,31 +87,37 @@ function vykresliVyzvu(j) {
   box.innerHTML = 'Pro tipování se musíš přihlásit.<br><br><a href="profil.html">→ Přihlásit se</a>';
 }
 
+// Zobrazí aktuální kolo a hned pod ním následující kolo (aby hráč viděl i další)
 function vykresliKolo(j) {
   const box = document.getElementById('kolo');
   const kolo = j.kolo;
-  document.getElementById('koloCislo').textContent = kolo ? `· ${kolo}. kolo` : '';
+  document.getElementById('koloCislo').textContent = kolo
+    ? `· ${kolo}. kolo${j.dalsiKolo ? ' a ' + j.dalsiKolo + '. kolo' : ''}` : '';
   if (!kolo) { box.innerHTML = '<div class="prazdno">Teď se netipuje žádný zápas.</div>'; return; }
 
   const tipy = {};
   (j.mujTipKolo || []).forEach(t => { tipy[String(t.zapas_id)] = t; });
-  const zapasy = j.zapasy.filter(z => z.kolo === kolo);
-  const tipnuty = zapasy.find(z => tipy[z.id]);
-  const rozbaleno = rozbalenoKolo === kolo;
-  let vybrane = zapasy;
-  let tlacitko = '';
-  if (tipnuty) {
-    vybrane = rozbaleno ? zapasy : [tipnuty];
-    tlacitko = `<div class="zk-toggle-wrap"><button class="zk-toggle" onclick="prepniSeznamKola()">${rozbaleno ? '▴ Sbalit – nechat jen vybraný zápas' : '▾ Změnit tip / vybrat jiný zápas'}</button></div>`;
-  }
-  box.innerHTML = `${tlacitko}<div class="zapasy-mrizka">${vybrane.map(z => karta(z, tipy[z.id], (j.rozlozeni || {})[z.id])).join('')}</div>`;
+  const kola = [kolo, j.dalsiKolo].filter(k => k != null);
+  box.innerHTML = kola.map(k => {
+    const zapasy = j.zapasy.filter(z => z.kolo === k);
+    const tipnuty = zapasy.find(z => tipy[z.id]);
+    const rozbaleno = !!rozbalenaKola[k];
+    const vybrane = (tipnuty && !rozbaleno) ? [tipnuty] : zapasy;
+    const tlacitko = tipnuty
+      ? `<div class="zk-toggle-wrap"><button class="zk-toggle" onclick="prepniKolo(${k})">${rozbaleno ? '▴ Sbalit – nechat jen vybraný zápas' : '▾ Změnit tip / vybrat jiný zápas'}</button></div>`
+      : '';
+    return `<div class="kolo-blok">
+      <div style="font-weight:900;color:#9be02a;margin:14px 0 6px;letter-spacing:1px;">${k}. kolo</div>
+      ${tlacitko}
+      <div class="zapasy-mrizka">${vybrane.map(z => karta(z, tipy[z.id], (j.rozlozeni || {})[z.id])).join('')}</div>
+    </div>`;
+  }).join('');
 }
 
-let rozbalenoKolo = null;
-function prepniSeznamKola() {
-  if (!posledni) return;
-  rozbalenoKolo = (rozbalenoKolo === posledni.kolo) ? null : posledni.kolo;
-  vykresliKolo(posledni);
+let rozbalenaKola = {};
+function prepniKolo(k) {
+  rozbalenaKola[k] = !rozbalenaKola[k];
+  if (posledni) vykresliKolo(posledni);
 }
 
 function zbyva(iso) {
@@ -145,7 +151,8 @@ function pruhTipu(r, z) {
       <div style="width:${pr}%;background:#8894a8"></div>
       <div style="width:${ph}%;background:#2f63c0"></div>
     </div>
-    <div class="mr-bar-popis"><span>${zkr(z.domaci)} ${pd}%</span><span>REMÍZA ${pr}%</span><span>${zkr(z.hoste)} ${ph}%</span></div>`;
+    <div class="mr-bar-popis"><span>${zkr(z.domaci)} ${pd}% (${r.d})</span><span>REMÍZA ${pr}% (${r.r})</span><span>${zkr(z.hoste)} ${ph}% (${r.h})</span></div>
+    <div style="text-align:center;font-size:.7rem;opacity:.7;margin-top:4px;">tipů celkem: ${r.celkem}</div>`;
 }
 
 function karta(z, tip, rozl) {
@@ -156,6 +163,7 @@ function karta(z, tip, rozl) {
     : `<div class="mr-timer">${kratkyOdpocet(z.datum)}</div>`;
   let stav;
   if (tip) stav = `<div class="mr-tip">✓ ${tip.domaci}:${tip.hoste}</div>`;
+  else if (z.odlozeny) stav = `<div class="mr-faze">⏸ ODLOŽENO · nový termín doplní admin</div>`;
   else if (!z.otevreny) stav = `<div class="mr-faze">tipování uzavřeno</div>`;
   else if (!posledni.prihlasen) stav = `<div class="mr-faze">přihlas se</div>`;
   else stav = `<div class="mr-chybi">⚠ Chybí tip</div>`;
@@ -192,20 +200,27 @@ function otevriTip(id) {
   if (f) f.classList.add('open');
 }
 
-async function ulozTip(id) {
+async function ulozTip(id, presun = false) {
   const dom = document.getElementById('d-' + id).value;
   const hos = document.getElementById('h-' + id).value;
   const zprava = document.getElementById('z-' + id);
-  const zapas = posledni.zapasy.find(z => z.id === String(id));
   const j = await cPost({
     akce: 'tip',
     zapas_id: id,
     domaci: dom,
     hoste: hos,
+    presun: presun,
   });
+  // v tomto kole už je tip na jiný zápas: zeptáme se, jestli ho přesunout
+  if (!j.ok && j.kod === 'kolo_jinde') {
+    if (confirm(j.chyba + '\n\nPřesunout tip na tento zápas?')) return ulozTip(id, true);
+    zprava.className = 'zprava bad';
+    zprava.textContent = 'Tip zůstal na původním zápase.';
+    return;
+  }
   zprava.className = 'zprava ' + (j.ok ? 'ok' : 'bad');
   zprava.textContent = j.ok ? 'Tip je uložený.' : (j.chyba || 'Něco se pokazilo.');
-  if (j.ok) { rozbalenoKolo = null; nacti(); }
+  if (j.ok) { rozbalenaKola = {}; nacti(); }
 }
 
 // ===== Detail týmu: výsledky a další program (pop-up po kliknutí v tabulce) =====
@@ -311,7 +326,7 @@ inicializujChat({
   soutez: 'chance',
   barva: 'var(--fial)',
   reakce: 'chance_chat_reakce',
-  jmenaTabulka: 'chance_profily'
+  jmenaTabulka: 'hraci'
 });
 </script>
 </body>
