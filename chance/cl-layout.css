@@ -1178,3 +1178,10 @@ body::before {
   .mr-center .mr-faze { font-size: .6rem !important; letter-spacing: .3px; }
   .mr-center .mr-cas { font-size: .6rem; }
 }
+
+/* ===== v13: karty zápasů na mobilu šířeji (záporný okraj vyrovná vnitřní odsazení boxu) ===== */
+@media (max-width: 640px) {
+  #kolo .kolo-blok { margin: 0 -12px !important; }
+  #kolo .zapasy-mrizka { gap: 10px !important; padding: 0 !important; }
+  #kolo .match-card { margin-left: 0 !important; margin-right: 0 !important; }
+}
