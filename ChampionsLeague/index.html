@@ -537,6 +537,13 @@ body { animation: pageIn .35s ease both; }
 .final-cd b { color:var(--gold); font-weight:900; }
 .oslava-toast { position:fixed; top:22%; left:50%; transform:translateX(-50%); z-index:100001; background:linear-gradient(120deg,var(--gold),#e0a63e); color:#1a1206; font-weight:900; font-size:1.05rem; padding:14px 26px; border-radius:100px; box-shadow:0 10px 40px rgba(0,0,0,.5); transition:opacity .5s, transform .5s; white-space:nowrap; }
 .oslava-toast.pryc { opacity:0; transform:translateX(-50%) translateY(-16px); }
+/* VÁNOČNÍ PŘÁNÍ po prvním uložení tipu */
+.xmas-modal { position:fixed; inset:0; z-index:100010; background:rgba(3,8,20,.8); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:20px; }
+.xmas-card { max-width:380px; width:100%; border-radius:18px; padding:26px 22px; text-align:center; background:linear-gradient(160deg,#14297a,#08154a); border:1px solid rgba(155,224,42,.5); box-shadow:0 30px 80px rgba(0,0,0,.6); color:#fff; }
+.xmas-hvezdy { font-size:1.6rem; letter-spacing:6px; }
+.xmas-card h2 { margin:6px 0 10px; font-size:1.3rem; font-weight:900; color:#ffd166; }
+.xmas-card p { font-size:.92rem; line-height:1.55; color:#dbe4ff; margin:0 0 18px; }
+.xmas-btn { background:linear-gradient(120deg,#d4af37,#e0a63e); color:#1a1206; border:none; font-weight:900; padding:12px 22px; border-radius:100px; cursor:pointer; font-size:.95rem; }
 .lb-row.legenda { position:relative; overflow:hidden; }
 .lb-row.legenda::after { content:''; position:absolute; top:0; left:-60%; width:45%; height:100%; background:linear-gradient(105deg,transparent,rgba(255,236,170,.5),transparent); transform:skewX(-18deg); animation:legShine 3.5s ease-in-out infinite; pointer-events:none; }
 @keyframes legShine { 0%{left:-60%;} 35%,100%{left:160%;} }
@@ -2025,8 +2032,30 @@ async function ulozTip(id) {
     window._otevrene = window._otevrene || new Set();
     window._otevrene.delete(Number(id)); window._otevrene.delete(id);
     razitko('✓ Tip uložen');
+    // vánoční přání se ukáže jen při prvním uložení tipu v tomto prohlížeči
+    try {
+        if (!localStorage.getItem('cl_vanoce_prani_2026')) {
+            localStorage.setItem('cl_vanoce_prani_2026', '1');
+            vanocniPrani();
+        }
+    } catch (e) { /* bez úložiště prostě nic nezobrazíme */ }
     pripomenDlouhodobku();
     nactiVse().catch(e => console.error('nactiVse selhalo', e));
+}
+
+function vanocniPrani() {
+    const m = document.createElement('div');
+    m.className = 'xmas-modal';
+    m.innerHTML = `<div class="xmas-card">
+        <div class="xmas-hvezdy">🎄 ⭐ 🎁</div>
+        <h2>Veselé Vánoce, tipaři!</h2>
+        <p>Ať pod stromečkem najdete víc bodů než sudí píšťalek a ať vám Ježíšek nadělí přesný výsledek aspoň jednou. Přejeme klidné svátky, žádný tip na remízu, která se nikomu nehodí, a v novém roce víc bodů než dárků od tchyně. 🎁⚽</p>
+        <button class="xmas-btn">Díky, ať žije tipování! ⚽</button>
+    </div>`;
+    const zavri = () => m.remove();
+    m.addEventListener('click', e => { if (e.target === m) zavri(); });
+    m.querySelector('.xmas-btn').addEventListener('click', zavri);
+    document.body.appendChild(m);
 }
 
 async function nahodneVsechny() {
