@@ -543,6 +543,7 @@ body { animation: pageIn .35s ease both; }
 .xmas-hvezdy { font-size:1.6rem; letter-spacing:6px; }
 .xmas-card h2 { margin:6px 0 10px; font-size:1.3rem; font-weight:900; color:#ffd166; }
 .xmas-card p { font-size:.92rem; line-height:1.55; color:#dbe4ff; margin:0 0 18px; }
+.xmas-skryt { display:flex; justify-content:center; align-items:center; gap:6px; font-size:.8rem; color:#dbe4ff; margin:0 0 14px; cursor:pointer; }
 .xmas-btn { background:linear-gradient(120deg,#d4af37,#e0a63e); color:#1a1206; border:none; font-weight:900; padding:12px 22px; border-radius:100px; cursor:pointer; font-size:.95rem; }
 .lb-row.legenda { position:relative; overflow:hidden; }
 .lb-row.legenda::after { content:''; position:absolute; top:0; left:-60%; width:45%; height:100%; background:linear-gradient(105deg,transparent,rgba(255,236,170,.5),transparent); transform:skewX(-18deg); animation:legShine 3.5s ease-in-out infinite; pointer-events:none; }
@@ -2032,31 +2033,40 @@ async function ulozTip(id) {
     window._otevrene = window._otevrene || new Set();
     window._otevrene.delete(Number(id)); window._otevrene.delete(id);
     razitko('✓ Tip uložen');
-    // vánoční přání se ukáže jen při prvním uložení tipu v tomto prohlížeči
-    try {
-        if (!localStorage.getItem('cl_vanoce_prani_2026')) {
-            localStorage.setItem('cl_vanoce_prani_2026', '1');
-            vanocniPrani();
-        }
-    } catch (e) { /* bez úložiště prostě nic nezobrazíme */ }
     pripomenDlouhodobku();
     nactiVse().catch(e => console.error('nactiVse selhalo', e));
 }
 
-function vanocniPrani() {
+// Obecné info okno při otevření stránky. "id" slouží k uložení volby "Už nezobrazovat".
+// Další info (třeba nadílka) se přidá zavoláním zobrazInfoOkno s jiným id.
+function zobrazInfoOkno({ id, nadpis, text, tlacitko }) {
+    try { if (localStorage.getItem('cl_info_skryt_' + id)) return; } catch (e) { /* bez úložiště se ukáže vždy */ }
     const m = document.createElement('div');
     m.className = 'xmas-modal';
     m.innerHTML = `<div class="xmas-card">
-        <div class="xmas-hvezdy">🎄 ⭐ 🎁</div>
-        <h2>Veselé Vánoce, tipaři!</h2>
-        <p>Ať pod stromečkem najdete víc bodů než sudí píšťalek a ať vám Ježíšek nadělí přesný výsledek aspoň jednou. Přejeme klidné svátky, žádný tip na remízu, která se nikomu nehodí, a v novém roce víc bodů než dárků od tchyně. 🎁⚽</p>
-        <button class="xmas-btn">Díky, ať žije tipování! ⚽</button>
+        <h2>${nadpis}</h2>
+        <p>${text}</p>
+        <label class="xmas-skryt"><input type="checkbox" class="xmas-cb"> Už nezobrazovat</label>
+        <button class="xmas-btn">${tlacitko}</button>
     </div>`;
-    const zavri = () => m.remove();
+    const zavri = () => {
+        try {
+            if (m.querySelector('.xmas-cb').checked) localStorage.setItem('cl_info_skryt_' + id, '1');
+        } catch (e) { /* ignorovat */ }
+        m.remove();
+    };
     m.addEventListener('click', e => { if (e.target === m) zavri(); });
     m.querySelector('.xmas-btn').addEventListener('click', zavri);
     document.body.appendChild(m);
 }
+
+// Vánoční přání se ukáže při každém otevření stránky, dokud hráč nezaškrtne "Už nezobrazovat"
+window.addEventListener('load', () => setTimeout(() => zobrazInfoOkno({
+    id: 'vanoce_2026',
+    nadpis: '🎄 Veselé Vánoce, tipaři!',
+    text: 'Ať pod stromečkem najdete víc bodů než sudí píšťalek a ať vám Ježíšek nadělí přesný výsledek aspoň jednou. Přejeme klidné svátky, žádný tip na remízu, která se nikomu nehodí, a v novém roce víc bodů než dárků od tchyně. 🎁⚽',
+    tlacitko: 'Díky, ať žije tipování! ⚽'
+}), 600));
 
 async function nahodneVsechny() {
     if (!mojeId) return alert('Nejdřív se přihlas.');
