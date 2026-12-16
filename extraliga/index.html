@@ -7,17 +7,22 @@
 <link rel="icon" href="../logo-nadeje.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cl-layout.css?v=13">
+<style>
+  .ex-tabulka { width:100%; border-collapse:collapse; font-size:.9rem; }
+  .ex-tabulka th, .ex-tabulka td { padding:7px 6px; text-align:left; border-bottom:1px solid rgba(255,255,255,.12); }
+  .ex-tabulka td.c, .ex-tabulka th.c { text-align:center; }
+  .ex-zapas { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.06); margin-bottom:8px; }
+  .ex-zapas .tymy { flex:1; font-weight:700; }
+  .ex-zapas .skore { font-weight:900; min-width:54px; text-align:center; }
+  .ex-zapas .info { font-size:.75rem; opacity:.75; min-width:110px; text-align:right; }
+  .ex-chyba { color:#ffd1d1; font-size:.9rem; }
+</style>
 </head>
 <body>
-<!--
-  KOSTRA soutěže Tipsport extraliga (vznikla z kopie Chance ligy).
-  Zatím bez zápasů, tabulky a bez napojení na databázi.
-  Až bude soutěž nastavená, doplníme tipovačku, tabulku a žebříček.
--->
 <div class="wrap">
   <aside class="levy-panel">
     <h1 class="nadpis-soutez">TIPSPORT<br>EXTRALIGA</h1>
-    <div class="info-box">Soutěž se připravuje.</div>
+    <div class="info-box">Sezóna 2026/27</div>
   </aside>
 
   <main class="stred-panel">
@@ -25,21 +30,73 @@
       <a href="../hub.html" style="text-decoration:none;"><button>← Hub</button></a>
       <a href="welcome.html" style="text-decoration:none;"><button>ℹ Úvod</button></a>
       <button disabled>🎯 Tipovačka</button>
-      <button disabled>👤 Profil</button>
-      <button disabled>🏆 Žebříček</button>
+      <a href="profil.html" style="text-decoration:none;"><button>👤 Profil</button></a>
+      <a href="zebricek.html" style="text-decoration:none;"><button>🏆 Žebříček</button></a>
     </nav>
 
-    <div class="karta-prazdna">
-      <div class="prazdno-ikona">🏒</div>
-      <h2>Tipovačka se připravuje</h2>
-      <p>Zápasy kola a tabulka se doplní, až bude soutěž nastavená. Mezitím se můžete podívat na <a href="welcome.html">úvodní stránku</a>.</p>
-    </div>
+    <h2 class="tabulka-nadpis">🏒 Zápasy</h2>
+    <div id="zapasy"><div class="info-box">Načítám zápasy…</div></div>
   </main>
 
   <aside class="pravy-panel">
     <h2 class="tabulka-nadpis">📊 Tabulka</h2>
-    <div class="info-box">Po startu soutěže se tu objeví tabulka.</div>
+    <div id="tabulka"><div class="info-box">Načítám tabulku…</div></div>
   </aside>
 </div>
+
+<script>
+// Veřejná Edge Function (bez tajného klíče v prohlížeči; klíč je jen v Supabase Secrets)
+const EXTRA_FN = 'https://vlabocwezmpwnxrwxihs.supabase.co/functions/v1/extraliga';
+
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dnes = (d) => d ? new Date(d).toLocaleString('cs-CZ', { day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+
+async function nacti(akce) {
+  const r = await fetch(`${EXTRA_FN}?akce=${akce}`);
+  const j = await r.json();
+  if (!r.ok || j.chyba) throw new Error(j.chyba || 'Chyba načtení.');
+  return j;
+}
+
+async function vykresliZapasy() {
+  const box = document.getElementById('zapasy');
+  try {
+    const { zapasy } = await nacti('zapasy');
+    if (!zapasy.length) { box.innerHTML = '<div class="info-box">Zatím nejsou k dispozici žádné zápasy.</div>'; return; }
+    box.innerHTML = zapasy.map(z => {
+      const skore = (z.skore_domaci == null || z.skore_hoste == null)
+        ? '–' : `${esc(z.skore_domaci)} : ${esc(z.skore_hoste)}`;
+      return `<div class="ex-zapas">
+        <div class="tymy">${esc(z.domaci)} – ${esc(z.hoste)}</div>
+        <div class="skore">${skore}</div>
+        <div class="info">${esc(dnes(z.datum))}<br>${esc(z.stav ?? '')}</div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    box.innerHTML = `<div class="ex-chyba">Zápasy se nepodařilo načíst: ${esc(e.message)}</div>`;
+  }
+}
+
+async function vykresliTabulku() {
+  const box = document.getElementById('tabulka');
+  try {
+    const { tabulka } = await nacti('tabulka');
+    if (!tabulka.length) { box.innerHTML = '<div class="info-box">Tabulka zatím není k dispozici.</div>'; return; }
+    box.innerHTML = `<table class="ex-tabulka">
+      <thead><tr><th class="c">#</th><th>Tým</th><th class="c">Z</th><th class="c">B</th></tr></thead>
+      <tbody>${tabulka.map(r => `<tr>
+        <td class="c">${esc(r.poradi)}</td>
+        <td>${esc(r.tym)}</td>
+        <td class="c">${esc(r.zapasy)}</td>
+        <td class="c">${esc(r.body)}</td>
+      </tr>`).join('')}</tbody></table>`;
+  } catch (e) {
+    box.innerHTML = `<div class="ex-chyba">Tabulku se nepodařilo načíst: ${esc(e.message)}</div>`;
+  }
+}
+
+vykresliZapasy();
+vykresliTabulku();
+</script>
 </body>
 </html>
